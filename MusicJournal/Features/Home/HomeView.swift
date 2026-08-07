@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    let sessionManager: AuthSessionManager
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -8,12 +10,11 @@ struct HomeView: View {
                     Text("Music Journal")
                         .font(.system(size: 38, weight: .medium, design: .serif))
                     Text("A personal record of what you listen to.")
-                        .font(.body)
                         .foregroundStyle(.secondary)
                     MJCard {
                         MJEmptyState(
-                            title: "Your listening story starts here",
-                            message: "The home feed arrives after the foundations are in place.",
+                            title: "Your home is waiting",
+                            message: "Profile complete. Your future listening activity will live here.",
                             systemImage: "waveform"
                         )
                     }
