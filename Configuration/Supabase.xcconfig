@@ -1,0 +1,6 @@
+// Committed defaults. Keep credentials in Supabase.local.xcconfig, which is ignored.
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+
+// Local values override the empty defaults when the ignored file exists.
+#include? "Supabase.local.xcconfig"
