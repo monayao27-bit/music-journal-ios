@@ -27,4 +27,18 @@ final class MusicJournalTests: XCTestCase {
     func testVisibilityDecoding() throws {
         XCTAssertEqual(try JSONDecoder().decode(ContentVisibility.self, from: Data(#""friends""#.utf8)), .friends)
     }
+
+    func testSearchResultDecodesAndMapsToMusicWork() throws {
+        let data = Data(
+            #"{"source":"spotify","external_id":"album-1","title":"Blue","artist_display_name":"Joni Mitchell","work_type":"album","release_date":"1971-06-22","cover_art_url":"https://example.com/blue.jpg"}"#.utf8
+        )
+        let result = try JSONDecoder().decode(MusicSearchResult.self, from: data)
+        let work = result.musicWork(id: UUID(uuidString: "33333333-3333-3333-3333-333333333333")!)
+
+        XCTAssertEqual(result.id, "spotify:album-1")
+        XCTAssertEqual(work.title, "Blue")
+        XCTAssertEqual(work.workType, .album)
+        XCTAssertEqual(work.externalIDs, ["spotify": "album-1"])
+        XCTAssertNotNil(work.releaseDate)
+    }
 }

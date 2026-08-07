@@ -4,19 +4,25 @@ struct AppRouter: View {
     @State private var sessionManager = AuthSessionManager()
 
     var body: some View {
-        Group {
-            switch sessionManager.authState {
-            case .loading:
-                MJLoadingView(message: "Opening your journal…")
-            case .signedOut:
-                LoginView(sessionManager: sessionManager)
-            case .signedInNeedsProfile:
-                OnboardingProfileView(sessionManager: sessionManager)
-            case .signedIn:
-                MainTabView(sessionManager: sessionManager)
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-search-empty") {
+            MusicSearchView(service: UITestMusicCatalogueService(hasSearchResult: false))
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-search-result") {
+            MusicSearchView(service: UITestMusicCatalogueService(hasSearchResult: true))
+        } else {
+            Group {
+                switch sessionManager.authState {
+                case .loading:
+                    MJLoadingView(message: "Opening your journal…")
+                case .signedOut:
+                    LoginView(sessionManager: sessionManager)
+                case .signedInNeedsProfile:
+                    OnboardingProfileView(sessionManager: sessionManager)
+                case .signedIn:
+                    MainTabView(sessionManager: sessionManager)
+                }
             }
+            .task { await sessionManager.restoreSession() }
         }
-        .task { await sessionManager.restoreSession() }
     }
 }
 

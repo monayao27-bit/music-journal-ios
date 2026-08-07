@@ -1,6 +1,6 @@
 # Music Journal iOS
 
-Native SwiftUI app for a social music journal. The project currently implements **Stage 1** from `SPEC.md`: Supabase email/password authentication, persisted session routing, basic profiles, and the Stage 0 foundation.
+Native SwiftUI app for a social music journal. The project currently implements **Stage 2** from `SPEC.md`: live Spotify-backed music search, imported catalogue records, authentication/basic profiles, and the Stage 0 foundation.
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Native SwiftUI app for a social music journal. The project currently implements 
 3. Xcode resolves the Supabase package automatically; if needed, use **File → Packages → Resolve Package Versions**.
 4. Run with Command-R.
 
-The app opens to login, restores a persisted Supabase session on launch, routes users without a profile to onboarding, and shows a protected home/profile/settings tab experience after profile creation.
+The app opens to login, restores a persisted Supabase session on launch, routes users without a profile to onboarding, and shows a protected home/profile/search/settings tab experience after profile creation.
 
 ## Supabase configuration
 
@@ -34,9 +34,9 @@ Do not add service-role keys to an iOS app. `SupabaseClientProvider.makeClient()
 
 The Xcode project uses Swift Package Manager to resolve [supabase-swift](https://github.com/supabase/supabase-swift), exposing the `Supabase` product. No other dependencies are included. SwiftLint and SwiftFormat are intentionally deferred because the project has no established CI/linting workflow.
 
-## Apply the database migration
+## Apply the database migrations
 
-The Stage 1 profiles schema and RLS policies live in `supabase/migrations/20260807000000_create_profiles.sql`.
+The Stage 1 profiles schema/RLS policies and Stage 2 shared catalogue schema/RLS policies live in `supabase/migrations/`.
 
 With the Supabase CLI linked to your project, run:
 
@@ -44,7 +44,29 @@ With the Supabase CLI linked to your project, run:
 supabase db push
 ```
 
-Alternatively, review and run the migration in the Supabase SQL Editor. The migration creates the `profiles` table, its constraints and indexes, enables RLS, and permits users to create and update only their own profile while allowing public-profile reads.
+Alternatively, review and run the migrations in the Supabase SQL Editor. The catalogue tables permit public reads only; no anon or authenticated role has write privileges.
+
+## Spotify Edge Functions
+
+Stage 2 uses `music-search` for live Spotify album/track results and `music-import` to create de-duplicated catalogue records. The iOS app never receives Spotify credentials.
+
+Set the required Spotify secrets in your linked Supabase project:
+
+~~~sh
+supabase secrets set SPOTIFY_CLIENT_ID=your_spotify_client_id
+supabase secrets set SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
+~~~
+
+Deploy both functions:
+
+~~~sh
+supabase functions deploy music-search
+supabase functions deploy music-import
+~~~
+
+`music-import` also uses Supabase-managed `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the Edge Function runtime. Do not put the Spotify client ID, Spotify client secret, or Supabase service-role key in `Supabase.local.xcconfig`.
+
+To test manually: run the migrations and deploy the functions, configure the app's URL and anon/publishable key, sign up or log in, complete a profile, then open **Search**. Search for an album or track, select it, and the app imports and opens its catalogue detail. The visible **Rate or log** button is intentionally disabled until Stage 3.
 
 ## Tests
 
@@ -61,6 +83,6 @@ xcodebuild test \
 
 ## Stage status
 
-Completed: Stage 0 foundation and Stage 1 authentication/basic profiles.
+Completed: Stage 0 foundation, Stage 1 authentication/basic profiles, and Stage 2 live Spotify catalogue search/import.
 
-Not implemented: music catalogue/search, ratings, listening logs, reviews, lists, social features, or external music integrations. These belong to later stages in `SPEC.md`.
+Not implemented: ratings, listening logs, reviews, lists, social features, streaming playback/integrations, or admin tools. These belong to later stages in `SPEC.md`.
