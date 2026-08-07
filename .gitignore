@@ -1,0 +1,6 @@
+# Local Supabase configuration (the committed xcconfig contains no credentials).
+Configuration/Supabase.local.xcconfig
+
+# Xcode user data and build output.
+DerivedData/
+*.xcuserstate
