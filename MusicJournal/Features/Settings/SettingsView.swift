@@ -1,21 +1,39 @@
 import SwiftUI
 
 struct SettingsView: View {
+    let sessionManager: AuthSessionManager
+    @State private var errorMessage: String?
+    @State private var isSigningOut = false
+
     var body: some View {
         NavigationStack {
             List {
-                Section("Journal") {
-                    Label("Preferences will appear here", systemImage: "slider.horizontal.3")
-                        .foregroundStyle(.secondary)
+                Section("Account") {
+                    Button(role: .destructive) {
+                        signOut()
+                    } label: {
+                        Text(isSigningOut ? "Logging out…" : "Log out")
+                    }
+                    .disabled(isSigningOut)
                 }
-                Section("Foundation") {
-                    Text("Stage 0")
-                    Text("No account or data settings are available yet.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                if let errorMessage {
+                    Section { Text(errorMessage).foregroundStyle(.red) }
                 }
             }
             .navigationTitle("Settings")
+        }
+    }
+
+    private func signOut() {
+        isSigningOut = true
+        errorMessage = nil
+        Task {
+            do {
+                try await sessionManager.signOut()
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            isSigningOut = false
         }
     }
 }

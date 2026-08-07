@@ -1,38 +1,40 @@
 import SwiftUI
 
 struct AppRouter: View {
-    // Stage 0 deliberately uses a static route; no session or auth work occurs here.
-    private let authState: AppAuthState = .signedIn
+    @State private var sessionManager = AuthSessionManager()
 
     var body: some View {
         Group {
-            switch authState {
+            switch sessionManager.authState {
             case .loading:
                 MJLoadingView(message: "Opening your journal…")
             case .signedOut:
-                LoginView()
+                LoginView(sessionManager: sessionManager)
             case .signedInNeedsProfile:
-                OnboardingProfileView()
+                OnboardingProfileView(sessionManager: sessionManager)
             case .signedIn:
-                MainTabView()
+                MainTabView(sessionManager: sessionManager)
             }
         }
+        .task { await sessionManager.restoreSession() }
     }
 }
 
 private struct MainTabView: View {
+    let sessionManager: AuthSessionManager
+
     var body: some View {
         TabView {
-            HomeView()
+            HomeView(sessionManager: sessionManager)
                 .tabItem { Label("Home", systemImage: "house") }
 
             MusicSearchView()
                 .tabItem { Label("Search", systemImage: "magnifyingglass") }
 
-            ProfileView()
+            ProfileView(sessionManager: sessionManager)
                 .tabItem { Label("Profile", systemImage: "person") }
 
-            SettingsView()
+            SettingsView(sessionManager: sessionManager)
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .tint(.primary)

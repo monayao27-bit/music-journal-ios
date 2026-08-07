@@ -1,6 +1,6 @@
 # Music Journal iOS
 
-Native SwiftUI foundation for a social music journal. The project currently implements **Stage 0 only** from `SPEC.md`: app structure, configuration-backed Supabase setup, a small design system, placeholder routes, and test targets.
+Native SwiftUI app for a social music journal. The project currently implements **Stage 1** from `SPEC.md`: Supabase email/password authentication, persisted session routing, basic profiles, and the Stage 0 foundation.
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Native SwiftUI foundation for a social music journal. The project currently impl
 3. Xcode resolves the Supabase package automatically; if needed, use **File → Packages → Resolve Package Versions**.
 4. Run with Command-R.
 
-The app opens to static Stage 0 placeholder tabs. It makes no network requests and does not yet authenticate users or store data.
+The app opens to login, restores a persisted Supabase session on launch, routes users without a profile to onboarding, and shows a protected home/profile/settings tab experience after profile creation.
 
 ## Supabase configuration
 
@@ -32,7 +32,19 @@ Do not add service-role keys to an iOS app. `SupabaseClientProvider.makeClient()
 
 ## Dependency
 
-The Xcode project uses Swift Package Manager to resolve [supabase-swift](https://github.com/supabase/supabase-swift), exposing the `Supabase` product. No other dependencies are included in Stage 0. SwiftLint and SwiftFormat are intentionally deferred because the initial project has no established CI/linting workflow.
+The Xcode project uses Swift Package Manager to resolve [supabase-swift](https://github.com/supabase/supabase-swift), exposing the `Supabase` product. No other dependencies are included. SwiftLint and SwiftFormat are intentionally deferred because the project has no established CI/linting workflow.
+
+## Apply the database migration
+
+The Stage 1 profiles schema and RLS policies live in `supabase/migrations/20260807000000_create_profiles.sql`.
+
+With the Supabase CLI linked to your project, run:
+
+```sh
+supabase db push
+```
+
+Alternatively, review and run the migration in the Supabase SQL Editor. The migration creates the `profiles` table, its constraints and indexes, enables RLS, and permits users to create and update only their own profile while allowing public-profile reads.
 
 ## Tests
 
@@ -49,6 +61,6 @@ xcodebuild test \
 
 ## Stage status
 
-Completed: Stage 0 foundation only.
+Completed: Stage 0 foundation and Stage 1 authentication/basic profiles.
 
-Not implemented: authentication, profile persistence or editing, music catalogue/search, ratings, listening logs, reviews, lists, social features, or external music integrations. These belong to later stages in `SPEC.md`.
+Not implemented: music catalogue/search, ratings, listening logs, reviews, lists, social features, or external music integrations. These belong to later stages in `SPEC.md`.
