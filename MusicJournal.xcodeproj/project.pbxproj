@@ -34,9 +34,29 @@
 		97E6FB3E3024C9B600124664 /* MusicJournalUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MusicJournalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A00600000000000000000006 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Core/Models/.gitkeep,
+				Core/Networking/.gitkeep,
+				Core/Utilities/.gitkeep,
+				Core/Validation/.gitkeep,
+				Features/Logging/.gitkeep,
+				Features/MusicDetail/.gitkeep,
+				Services/.gitkeep,
+				Tests/.gitkeep,
+			);
+			target = 97E6FB263024C9B300124664 /* MusicJournal */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		97E6FB293024C9B300124664 /* MusicJournal */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A00600000000000000000006 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
 			path = MusicJournal;
 			sourceTree = "<group>";
 		};
