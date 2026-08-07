@@ -12,7 +12,7 @@ struct MusicDetailView: View {
             if isLoading {
                 MJLoadingView(message: "Loading music…")
             } else if let errorMessage {
-                MJErrorView(message: errorMessage, retry: loadMusic)
+                MJErrorView(message: errorMessage, retry: { Task { @MainActor in await loadMusic() } })
             } else if let detail {
                 detailContent(detail)
             } else {
