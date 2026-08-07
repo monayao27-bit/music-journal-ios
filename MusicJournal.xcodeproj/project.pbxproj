@@ -28,14 +28,15 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A00400000000000000000004 /* Supabase.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Supabase.xcconfig; sourceTree = "<group>"; };
 		97E6FB273024C9B300124664 /* MusicJournal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MusicJournal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		97E6FB343024C9B600124664 /* MusicJournalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MusicJournalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		97E6FB3E3024C9B600124664 /* MusicJournalUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MusicJournalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00400000000000000000004 /* Supabase.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Supabase.xcconfig; sourceTree = "<group>"; };
+		A00700000000000000000007 /* SupabaseInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = SupabaseInfo.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A00600000000000000000006 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A00600000000000000000006 /* Exceptions for "MusicJournal" folder in "MusicJournal" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Core/Models/.gitkeep,
@@ -55,7 +56,7 @@
 		97E6FB293024C9B300124664 /* MusicJournal */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				A00600000000000000000006 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				A00600000000000000000006 /* Exceptions for "MusicJournal" folder in "MusicJournal" target */,
 			);
 			path = MusicJournal;
 			sourceTree = "<group>";
@@ -109,14 +110,6 @@
 			);
 			sourceTree = "<group>";
 		};
-		A00500000000000000000005 /* Configuration */ = {
-			isa = PBXGroup;
-			children = (
-				A00400000000000000000004 /* Supabase.xcconfig */,
-			);
-			path = Configuration;
-			sourceTree = "<group>";
-		};
 		97E6FB283024C9B300124664 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -125,6 +118,15 @@
 				97E6FB3E3024C9B600124664 /* MusicJournalUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A00500000000000000000005 /* Configuration */ = {
+			isa = PBXGroup;
+			children = (
+				A00400000000000000000004 /* Supabase.xcconfig */,
+				A00700000000000000000007 /* SupabaseInfo.plist */,
+			);
+			path = Configuration;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -231,11 +233,11 @@
 			);
 			mainGroup = 97E6FB1E3024C9B300124664;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
-			productRefGroup = 97E6FB283024C9B300124664 /* Products */;
 			packageReferences = (
 				A00200000000000000000002 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 97E6FB283024C9B300124664 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -245,25 +247,6 @@
 			);
 		};
 /* End PBXProject section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		A00200000000000000000002 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/supabase/supabase-swift.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		A00300000000000000000003 /* Supabase */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A00200000000000000000002 /* XCRemoteSwiftPackageReference "supabase-swift" */;
-			productName = Supabase;
-		};
-/* End XCSwiftPackageProductDependency section */
 
 /* Begin PBXResourcesBuildPhase section */
 		97E6FB253024C9B300124664 /* Resources */ = {
@@ -459,11 +442,10 @@
 				DEVELOPMENT_TEAM = 42C23J6FX8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Configuration/SupabaseInfo.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_SUPABASE_ANON_KEY = "$(SUPABASE_ANON_KEY)";
-				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -494,11 +476,10 @@
 				DEVELOPMENT_TEAM = 42C23J6FX8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Configuration/SupabaseInfo.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_SUPABASE_ANON_KEY = "$(SUPABASE_ANON_KEY)";
-				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -642,6 +623,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A00200000000000000000002 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00300000000000000000003 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00200000000000000000002 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 97E6FB1F3024C9B300124664 /* Project object */;
 }

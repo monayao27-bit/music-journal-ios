@@ -3,6 +3,7 @@ SUPABASE_URL =
 SUPABASE_ANON_KEY =
 
 // Local values override the empty defaults when the ignored file exists.
+// Quote URLs in Supabase.local.xcconfig, or use https:/$()/host to avoid // comments.
 
 #include? "Supabase.local.xcconfig"
 
