@@ -26,6 +26,7 @@ struct LogRow: View {
                 Text("Logged a listen")
                     .foregroundStyle(.secondary)
             }
+            LikeButton(logID: log.id)
         }
         .padding(.vertical, 4)
     }

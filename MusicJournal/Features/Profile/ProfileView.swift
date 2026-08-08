@@ -3,12 +3,32 @@ import SwiftUI
 struct ProfileView: View {
     let sessionManager: AuthSessionManager
     var username: String?
+    let relationshipService: (any RelationshipServing)?
     @State private var profile: Profile?
     @State private var errorMessage: String?
     @State private var isLoading = false
     @State private var recentLogs: [Log] = []
     @State private var recentReviews: [Review] = []
     @State private var draftReviews: [Review] = []
+    @State private var pendingRequests: [Relationship] = []
+
+    init(
+        sessionManager: AuthSessionManager,
+        username: String? = nil,
+        relationshipService: (any RelationshipServing)? = nil
+    ) {
+        self.sessionManager = sessionManager
+        self.username = username
+        if let relationshipService {
+            self.relationshipService = relationshipService
+        } else {
+            do {
+                self.relationshipService = RelationshipService(client: try SupabaseClientProvider.makeClient())
+            } catch {
+                self.relationshipService = nil
+            }
+        }
+    }
 
     private var isCurrentUser: Bool {
         profile?.userID == sessionManager.currentUserID
@@ -53,6 +73,29 @@ struct ProfileView: View {
                     Text("@\(profile.username)").foregroundStyle(.secondary)
                     if let bio = profile.bio, !bio.isEmpty {
                         Text(bio).multilineTextAlignment(.center).padding(.top, 4)
+                    }
+                }
+                if !isCurrentUser {
+                    FollowProfileButton(userID: profile.userID, service: relationshipService)
+                }
+                if isCurrentUser, !pendingRequests.isEmpty {
+                    MJCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Follow requests").font(.title3.weight(.medium))
+                            ForEach(pendingRequests) { request in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Request from \(request.followerID.uuidString.prefix(8))")
+                                        .font(.subheadline)
+                                    HStack {
+                                        Button("Decline") { respond(to: request, accept: false) }
+                                            .buttonStyle(.bordered)
+                                        Button("Accept") { respond(to: request, accept: true) }
+                                            .buttonStyle(.borderedProminent)
+                                    }
+                                }
+                                Divider()
+                            }
+                        }
                     }
                 }
                 MJCard {
@@ -134,7 +177,10 @@ struct ProfileView: View {
     private func loadProfile() {
         if username == nil {
             profile = sessionManager.currentProfile
-            Task { await loadRecentJournal() }
+            Task {
+                await loadRecentJournal()
+                await loadPendingRequests()
+            }
             return
         }
         guard let username else { return }
@@ -145,6 +191,7 @@ struct ProfileView: View {
                 let client = try SupabaseClientProvider.makeClient()
                 profile = try await ProfileService(client: client).fetchProfile(username: username)
                 await loadRecentJournal()
+                await loadPendingRequests()
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -173,6 +220,33 @@ struct ProfileView: View {
         } catch {
             recentReviews = []
             draftReviews = []
+        }
+    }
+
+    private func loadPendingRequests() async {
+        guard isCurrentUser, let relationshipService else {
+            pendingRequests = []
+            return
+        }
+        do {
+            pendingRequests = try await relationshipService.fetchPendingRequests()
+        } catch {
+            pendingRequests = []
+        }
+    }
+
+    private func respond(to request: Relationship, accept: Bool) {
+        guard let relationshipService else { return }
+        Task {
+            do {
+                try await relationshipService.respondToRequest(
+                    relationshipID: request.id,
+                    accept: accept
+                )
+                await loadPendingRequests()
+            } catch {
+                // Keep the request visible so the owner can try again.
+            }
         }
     }
 
