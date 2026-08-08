@@ -44,4 +44,40 @@ final class MusicJournalUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["music-detail"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Test Album"].exists)
     }
+
+    @MainActor
+    func testLogSheetOpensFromMusicDetail() throws {
+        let app = launchMockDetail()
+
+        XCTAssertTrue(app.buttons["Rate or log"].waitForExistence(timeout: 5))
+        app.buttons["Rate or log"].tap()
+        XCTAssertTrue(app.navigationBars["Log music"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testRatingInputAccessibilityValue() throws {
+        let app = launchMockDetail()
+        app.buttons["Rate or log"].tap()
+
+        let ratingInput = app.otherElements["rating-input"]
+        XCTAssertTrue(ratingInput.waitForExistence(timeout: 5))
+        XCTAssertEqual(ratingInput.label, "Rating")
+        XCTAssertEqual(ratingInput.value as? String, "No rating")
+        app.buttons["3.5 stars"].tap()
+        XCTAssertEqual(ratingInput.value as? String, "3.5 stars")
+    }
+
+    @MainActor
+    private func launchMockDetail() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-search-result"]
+        app.launch()
+        let searchField = app.searchFields.firstMatch
+        searchField.tap()
+        searchField.typeText("test")
+        app.buttons["Search"].tap()
+        app.buttons["music-search-result"].tap()
+        XCTAssertTrue(app.otherElements["music-detail"].waitForExistence(timeout: 5))
+        return app
+    }
 }

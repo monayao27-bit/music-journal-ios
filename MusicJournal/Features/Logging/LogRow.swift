@@ -1,0 +1,32 @@
+import SwiftUI
+
+struct LogRow: View {
+    let log: Log
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                if let date = log.listenedAt ?? log.createdAt {
+                    Text(date.formatted(date: .abbreviated, time: .omitted))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if log.visibility != .public {
+                    Image(systemName: "lock.fill")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Private log")
+                }
+            }
+            if let shortComment = log.shortComment, !shortComment.isEmpty {
+                Text(shortComment)
+                    .font(.body)
+            } else {
+                Text("Logged a listen")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
