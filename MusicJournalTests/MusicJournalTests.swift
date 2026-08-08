@@ -70,4 +70,18 @@ final class MusicJournalTests: XCTestCase {
         XCTAssertEqual(RatingLogValidation.validate(rating: 3.25), .invalidRating)
         XCTAssertEqual(RatingLogValidation.validate(rating: 5.5), .invalidRating)
     }
+
+    func testReviewTitleValidation() {
+        XCTAssertEqual(ReviewValidation.validate(title: "   "), .titleRequired)
+        XCTAssertEqual(
+            ReviewValidation.validate(title: String(repeating: "a", count: 201)),
+            .titleTooLong
+        )
+        XCTAssertNil(ReviewValidation.validate(title: "A late-night listen"))
+    }
+
+    func testReviewBodyValidation() {
+        XCTAssertEqual(ReviewValidation.validate(body: "\n  "), .bodyRequired)
+        XCTAssertNil(ReviewValidation.validate(body: "A thoughtful record that rewards close listening."))
+    }
 }

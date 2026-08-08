@@ -8,6 +8,8 @@ struct AppRouter: View {
             MusicSearchView(service: UITestMusicCatalogueService(hasSearchResult: false))
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-search-result") {
             MusicSearchView(service: UITestMusicCatalogueService(hasSearchResult: true))
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-review-editor") {
+            UITestReviewEditorHost()
         } else {
             Group {
                 switch sessionManager.authState {
@@ -22,6 +24,28 @@ struct AppRouter: View {
                 }
             }
             .task { await sessionManager.restoreSession() }
+        }
+    }
+}
+
+private struct UITestReviewEditorHost: View {
+    private let musicWorkID = UUID(uuidString: "44444444-4444-4444-4444-444444444444")!
+    @State private var savedStatus: ReviewStatus?
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ReviewEditorView(
+                musicWorkID: musicWorkID,
+                service: UITestReviewService(),
+                onSaved: { review in savedStatus = review.status }
+            )
+            if let savedStatus {
+                Text(savedStatus == .draft ? "Saved draft" : "Published review")
+                    .padding(12)
+                    .background(.regularMaterial, in: Capsule())
+                    .padding(.bottom, 24)
+                    .accessibilityIdentifier("review-save-result")
+            }
         }
     }
 }
