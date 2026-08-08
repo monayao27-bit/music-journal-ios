@@ -17,7 +17,9 @@ struct ProfileView: View {
                 if isLoading {
                     MJLoadingView(message: "Loading profile…")
                 } else if let errorMessage {
-                    MJErrorView(message: errorMessage, retry: loadProfile)
+                    MJErrorView(message: errorMessage) {
+                        await loadProfile()
+                    }
                 } else if let profile {
                     profileContent(profile)
                 } else {
@@ -36,7 +38,7 @@ struct ProfileView: View {
                     }
                 }
             }
-            .task(id: username) { loadProfile() }
+            .task(id: username) { await loadProfile() }
         }
     }
 
@@ -64,7 +66,7 @@ struct ProfileView: View {
         }
     }
 
-    private func loadProfile() {
+    private func loadProfile() async {
         if username == nil {
             profile = sessionManager.currentProfile
             return
@@ -72,15 +74,13 @@ struct ProfileView: View {
         guard let username else { return }
         isLoading = true
         errorMessage = nil
-        Task {
-            do {
-                let client = try SupabaseClientProvider.makeClient()
-                profile = try await ProfileService(client: client).fetchProfile(username: username)
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-            isLoading = false
+        do {
+            let client = try SupabaseClientProvider.makeClient()
+            profile = try await ProfileService(client: client).fetchProfile(username: username)
+        } catch {
+            errorMessage = error.localizedDescription
         }
+        isLoading = false
     }
 
     private func initials(for name: String) -> String {

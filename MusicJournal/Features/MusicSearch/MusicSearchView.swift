@@ -15,7 +15,7 @@ struct MusicSearchView: View {
                     MJLoadingView(message: "Searching music…")
                 } else if let errorMessage = viewModel.errorMessage {
                     MJErrorView(message: errorMessage) {
-                        Task { await viewModel.search() }
+                        await viewModel.search()
                     }
                 } else if viewModel.results.isEmpty {
                     MJEmptyState(

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct MJErrorView: View {
     let message: String
-    var retry: (() -> Void)?
+    var retry: (() async -> Void)?
 
     var body: some View {
         VStack(spacing: 14) {
@@ -10,7 +10,11 @@ struct MJErrorView: View {
                 .font(.title2)
             Text(message).multilineTextAlignment(.center)
             if let retry {
-                MJButton(title: "Try again", style: .plain, action: retry)
+                MJButton(title: "Try again", style: .plain) {
+                    Task {
+                        await retry()
+                    }
+                }
             }
         }
         .padding(24)
