@@ -35,6 +35,46 @@ struct MusicWork: Codable, Identifiable, Equatable, Sendable {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
+
+    init(
+        id: UUID,
+        title: String,
+        workType: MusicWorkType,
+        primaryArtistID: UUID?,
+        artistDisplayName: String,
+        releaseDate: Date?,
+        coverArtURL: URL?,
+        externalIDs: [String: String],
+        createdAt: Date?,
+        updatedAt: Date?
+    ) {
+        self.id = id
+        self.title = title
+        self.workType = workType
+        self.primaryArtistID = primaryArtistID
+        self.artistDisplayName = artistDisplayName
+        self.releaseDate = releaseDate
+        self.coverArtURL = coverArtURL
+        self.externalIDs = externalIDs
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        workType = try container.decode(MusicWorkType.self, forKey: .workType)
+        primaryArtistID = try container.decodeIfPresent(UUID.self, forKey: .primaryArtistID)
+        artistDisplayName = try container.decode(String.self, forKey: .artistDisplayName)
+        releaseDate = MusicReleaseDateParser.parse(
+            try container.decodeIfPresent(String.self, forKey: .releaseDate)
+        )
+        coverArtURL = try container.decodeIfPresent(URL.self, forKey: .coverArtURL)
+        externalIDs = try container.decode([String: String].self, forKey: .externalIDs)
+        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
+    }
 }
 
 struct MusicSearchResponse: Decodable, Sendable {
@@ -78,6 +118,12 @@ struct MusicSearchResult: Codable, Identifiable, Equatable, Sendable {
     }
 
     private var parsedReleaseDate: Date? {
+        MusicReleaseDateParser.parse(releaseDate)
+    }
+}
+
+private enum MusicReleaseDateParser {
+    static func parse(_ releaseDate: String?) -> Date? {
         guard let releaseDate else { return nil }
         let parts = releaseDate.split(separator: "-").compactMap { Int($0) }
         guard let year = parts.first else { return nil }

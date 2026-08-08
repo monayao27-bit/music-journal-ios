@@ -42,6 +42,19 @@ final class MusicJournalTests: XCTestCase {
         XCTAssertNotNil(work.releaseDate)
     }
 
+    func testMusicWorkDecodesPlainPostgresDate() throws {
+        let data = Data(
+            #"{"id":"33333333-3333-3333-3333-333333333333","title":"Blonde","work_type":"album","primary_artist_id":null,"artist_display_name":"Frank Ocean","release_date":"2016-08-20","cover_art_url":null,"external_ids":{"spotify":"album-1"},"created_at":"2026-08-08T12:00:00Z","updated_at":"2026-08-08T12:00:00Z"}"#.utf8
+        )
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let work = try decoder.decode(MusicWork.self, from: data)
+
+        XCTAssertEqual(work.releaseDate?.formatted(.iso8601.year().month().day()), "2016-08-20")
+        XCTAssertNotNil(work.createdAt)
+        XCTAssertNotNil(work.updatedAt)
+    }
+
     func testShortCommentLengthValidation() {
         XCTAssertNil(RatingLogValidation.validate(shortComment: String(repeating: "a", count: 500)))
         XCTAssertEqual(
