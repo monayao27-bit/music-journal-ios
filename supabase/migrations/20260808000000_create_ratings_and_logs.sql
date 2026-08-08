@@ -117,7 +117,8 @@ begin
     insert into public.rating_history (user_id, music_work_id, old_value, new_value)
     values (new.user_id, new.music_work_id, null, new.value);
   elsif tg_op = 'UPDATE' and new.value is distinct from old.value then
-    insert into public.rating_history (user_id, music_work_id, old.value, new.value);
+    insert into public.rating_history (user_id, music_work_id, old_value, new_value)
+    values (new.user_id, new.music_work_id, old.value, new.value);
   end if;
   return new;
 end;
