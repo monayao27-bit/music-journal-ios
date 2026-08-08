@@ -25,7 +25,7 @@ Deno.serve(async (request) => {
     const query = body.query?.trim()
     if (!query) return json({ error: "A search query is required." }, 400)
 
-    const limit = Math.min(Math.max(Number(body.limit) || 20, 1), 50)
+    const limit = Math.min(Math.max(Number(body.limit) || 10, 1), 10)
     const response = await spotifyRequest(
       "/search?" + new URLSearchParams({ q: query, type: "album,track", limit: String(limit) }),
     )
