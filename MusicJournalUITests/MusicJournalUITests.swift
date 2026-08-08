@@ -68,6 +68,28 @@ final class MusicJournalUITests: XCTestCase {
     }
 
     @MainActor
+    func testReviewEditorOpensFromMusicDetail() throws {
+        let app = launchMockDetail()
+
+        app.buttons["Write a review"].tap()
+        XCTAssertTrue(app.navigationBars["Write a review"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testReviewEditorSavesDraftAndPublishedReview() throws {
+        let draftApp = launchReviewEditor()
+        fillReview(in: draftApp, title: "A quiet favourite")
+        draftApp.buttons["Save Draft"].tap()
+        XCTAssertTrue(draftApp.staticTexts["Saved draft"].waitForExistence(timeout: 5))
+        draftApp.terminate()
+
+        let publishedApp = launchReviewEditor()
+        fillReview(in: publishedApp, title: "A record worth returning to")
+        publishedApp.buttons["Publish"].tap()
+        XCTAssertTrue(publishedApp.staticTexts["Published review"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     private func launchMockDetail() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-search-result"]
@@ -79,5 +101,22 @@ final class MusicJournalUITests: XCTestCase {
         app.buttons["music-search-result"].tap()
         XCTAssertTrue(app.otherElements["music-detail"].waitForExistence(timeout: 5))
         return app
+    }
+
+    @MainActor
+    private func launchReviewEditor() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-review-editor"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Write a review"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    @MainActor
+    private func fillReview(in app: XCUIApplication, title: String) {
+        app.textFields["review-title"].tap()
+        app.textFields["review-title"].typeText(title)
+        app.textViews["review-body"].tap()
+        app.textViews["review-body"].typeText("A measured, detailed reflection on this record.")
     }
 }

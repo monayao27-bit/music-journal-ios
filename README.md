@@ -1,6 +1,6 @@
 # Music Journal iOS
 
-Native SwiftUI app for a social music journal. The project currently implements **Stage 3** from `SPEC.md`: ratings, listening logs, live Spotify-backed music search, authentication/basic profiles, and the Stage 0 foundation.
+Native SwiftUI app for a social music journal. The project currently implements **Stage 4** from `SPEC.md`: long reviews alongside ratings, listening logs, live Spotify-backed music search, authentication/basic profiles, and the Stage 0 foundation.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ The Xcode project uses Swift Package Manager to resolve [supabase-swift](https:/
 
 ## Apply the database migrations
 
-The Stage 1 profiles schema, Stage 2 shared catalogue schema, and Stage 3 ratings/logs schema/RLS policies live in `supabase/migrations/`.
+The Stage 1 profiles schema, Stage 2 shared catalogue schema, Stage 3 ratings/logs schema, and Stage 4 reviews schema/RLS policies live in `supabase/migrations/`.
 
 With the Supabase CLI linked to your project, run:
 
@@ -44,7 +44,7 @@ With the Supabase CLI linked to your project, run:
 supabase db push
 ```
 
-Alternatively, review and run the migrations in the Supabase SQL Editor. The catalogue tables permit public reads only; no anon or authenticated role has write privileges. Ratings and logs are owner-writable, with RLS exposing only public published content to other users; friends-only content is owner-only until social relationships exist.
+Alternatively, review and run the migrations in the Supabase SQL Editor. The catalogue tables permit public reads only; no anon or authenticated role has write privileges. Ratings, logs, and reviews are owner-writable, with RLS exposing only public published content to other users; friends-only content is owner-only until social relationships exist.
 
 ## Spotify Edge Functions
 
@@ -66,7 +66,7 @@ supabase functions deploy music-import
 
 `music-import` also uses Supabase-managed `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the Edge Function runtime. Do not put the Spotify client ID, Spotify client secret, or Supabase service-role key in `Supabase.local.xcconfig`.
 
-To test manually: run the migrations and deploy the functions, configure the app's URL and anon/publishable key, sign up or log in, complete a profile, then open **Search**. Search for an album or track, select it, then use **Rate or log** to publish an optional half-star rating and a short listening note.
+To test manually: run the migrations and deploy the functions, configure the app's URL and anon/publishable key, sign up or log in, complete a profile, then open **Search**. Search for an album or track, select it, then use **Rate or log** for an optional half-star rating and listening note, or **Write a review** to save a draft or publish long-form writing.
 
 ## Tests
 
@@ -79,10 +79,10 @@ xcodebuild test \
   -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
-`MusicJournalTests` contains an XCTest unit smoke test. `MusicJournalUITests` verifies that the app launches and renders its tab bar.
+`MusicJournalTests` covers profile, rating/log, and review validation. `MusicJournalUITests` covers launch/navigation and mock-backed review draft/publish flows without calling the network.
 
 ## Stage status
 
-Completed: Stage 0 foundation, Stage 1 authentication/basic profiles, Stage 2 live Spotify catalogue search/import, and Stage 3 ratings/logs.
+Completed: Stage 0 foundation, Stage 1 authentication/basic profiles, Stage 2 live Spotify catalogue search/import, Stage 3 ratings/logs, and Stage 4 long reviews.
 
-Not implemented: reviews, lists, social features, streaming playback/integrations, or admin tools. These belong to later stages in `SPEC.md`.
+Not implemented: lists, social features, streaming playback/integrations, or admin tools. These belong to later stages in `SPEC.md`.

@@ -7,6 +7,8 @@ struct ProfileView: View {
     @State private var errorMessage: String?
     @State private var isLoading = false
     @State private var recentLogs: [Log] = []
+    @State private var recentReviews: [Review] = []
+    @State private var draftReviews: [Review] = []
 
     private var isCurrentUser: Bool {
         profile?.userID == sessionManager.currentUserID
@@ -74,6 +76,56 @@ struct ProfileView: View {
                         }
                     }
                 }
+                if isCurrentUser, !draftReviews.isEmpty {
+                    MJCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Drafts").font(.title3.weight(.medium))
+                            ForEach(draftReviews) { review in
+                                NavigationLink {
+                                    ReviewEditorView(
+                                        musicWorkID: review.musicWorkID,
+                                        review: review,
+                                        onSaved: { _ in
+                                            Task { @MainActor in
+                                                await loadRecentJournal()
+                                            }
+                                        }
+                                    )
+                                } label: {
+                                    ReviewRow(review: review)
+                                }
+                                .buttonStyle(.plain)
+                                Divider()
+                            }
+                        }
+                    }
+                }
+                MJCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Reviews").font(.title3.weight(.medium))
+                        if recentReviews.isEmpty {
+                            MJEmptyState(
+                                title: isCurrentUser
+                                    ? "Your published reviews will appear here."
+                                    : "No published reviews yet.",
+                                message: isCurrentUser
+                                    ? "Write about an album when you have more to say."
+                                    : "Published reviews will appear here.",
+                                systemImage: "doc.richtext"
+                            )
+                        } else {
+                            ForEach(recentReviews) { review in
+                                NavigationLink {
+                                    ReviewDetailView(reviewID: review.id, review: review)
+                                } label: {
+                                    ReviewRow(review: review)
+                                }
+                                .buttonStyle(.plain)
+                                Divider()
+                            }
+                        }
+                    }
+                }
             }
             .padding(20)
         }
@@ -82,7 +134,7 @@ struct ProfileView: View {
     private func loadProfile() {
         if username == nil {
             profile = sessionManager.currentProfile
-            Task { await loadRecentLogs() }
+            Task { await loadRecentJournal() }
             return
         }
         guard let username else { return }
@@ -92,7 +144,7 @@ struct ProfileView: View {
             do {
                 let client = try SupabaseClientProvider.makeClient()
                 profile = try await ProfileService(client: client).fetchProfile(username: username)
-                await loadRecentLogs()
+                await loadRecentJournal()
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -100,9 +152,11 @@ struct ProfileView: View {
         }
     }
 
-    private func loadRecentLogs() async {
+    private func loadRecentJournal() async {
         guard let username = profile?.username else {
             recentLogs = []
+            recentReviews = []
+            draftReviews = []
             return
         }
         do {
@@ -110,6 +164,15 @@ struct ProfileView: View {
             recentLogs = try await LogService(client: client).fetchProfileLogs(username: username)
         } catch {
             recentLogs = []
+        }
+        do {
+            let client = try SupabaseClientProvider.makeClient()
+            let reviews = try await ReviewService(client: client).fetchProfileReviews(username: username)
+            recentReviews = reviews.filter { $0.status == .published }
+            draftReviews = isCurrentUser ? reviews.filter { $0.status == .draft } : []
+        } catch {
+            recentReviews = []
+            draftReviews = []
         }
     }
 

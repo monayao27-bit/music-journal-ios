@@ -5,33 +5,34 @@ struct MusicDetailView: View {
     let service: (any MusicCatalogueServing)?
     let ratingService: RatingService?
     let logService: LogService?
+    let reviewService: (any ReviewServing)?
     @State private var detail: MusicWorkDetail?
     @State private var errorMessage: String?
     @State private var isLoading = true
     @State private var existingRating: Rating?
     @State private var publicLogs: [Log] = []
+    @State private var publicReviews: [Review] = []
     @State private var isShowingLogSheet = false
+    @State private var isShowingReviewEditor = false
 
     init(
         musicWorkID: UUID,
         service: (any MusicCatalogueServing)?,
         ratingService: RatingService? = nil,
         logService: LogService? = nil,
+        reviewService: (any ReviewServing)? = nil,
     ) {
         self.musicWorkID = musicWorkID
         self.service = service
-        if let ratingService, let logService {
+        do {
+            let client = try SupabaseClientProvider.makeClient()
+            self.ratingService = ratingService ?? RatingService(client: client)
+            self.logService = logService ?? LogService(client: client)
+            self.reviewService = reviewService ?? ReviewService(client: client)
+        } catch {
             self.ratingService = ratingService
             self.logService = logService
-        } else {
-            do {
-                let client = try SupabaseClientProvider.makeClient()
-                self.ratingService = ratingService ?? RatingService(client: client)
-                self.logService = logService ?? LogService(client: client)
-            } catch {
-                self.ratingService = ratingService
-                self.logService = logService
-            }
+            self.reviewService = reviewService
         }
     }
 
@@ -85,6 +86,9 @@ struct MusicDetailView: View {
                 MJButton(title: "Rate or log") {
                     isShowingLogSheet = true
                 }
+                MJButton(title: "Write a review", style: .plain) {
+                    isShowingReviewEditor = true
+                }
 
                 if !detail.tracks.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
@@ -120,6 +124,28 @@ struct MusicDetailView: View {
                         }
                     }
                 }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Reviews").font(.title3.weight(.medium))
+                    if publicReviews.isEmpty {
+                        Text("No published reviews yet.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(publicReviews) { review in
+                            NavigationLink {
+                                ReviewDetailView(
+                                    reviewID: review.id,
+                                    review: review,
+                                    service: reviewService
+                                )
+                            } label: {
+                                ReviewRow(review: review)
+                            }
+                            .buttonStyle(.plain)
+                            Divider()
+                        }
+                    }
+                }
             }
             .padding(20)
         }
@@ -131,6 +157,17 @@ struct MusicDetailView: View {
                 logService: logService,
                 existingRating: existingRating,
                 onPublished: {
+                    Task { @MainActor in
+                        await loadJournal()
+                    }
+                }
+            )
+        }
+        .sheet(isPresented: $isShowingReviewEditor) {
+            ReviewEditorView(
+                musicWorkID: musicWorkID,
+                service: reviewService,
+                onSaved: { _ in
                     Task { @MainActor in
                         await loadJournal()
                     }
@@ -161,14 +198,27 @@ struct MusicDetailView: View {
     }
 
     private func loadJournal() async {
-        guard let logService else { return }
-        do {
-            publicLogs = try await logService.fetchMusicWorkLogs(musicWorkID: musicWorkID)
-            if let ratingService {
-                existingRating = try await ratingService.fetchMyRating(musicWorkID: musicWorkID)
+        if let logService {
+            do {
+                publicLogs = try await logService.fetchMusicWorkLogs(musicWorkID: musicWorkID)
+            } catch {
+                // Detail data remains useful when supplemental journal data is unavailable.
             }
-        } catch {
-            // Detail data remains useful when supplemental journal data is unavailable.
+        }
+        if let ratingService {
+            do {
+                existingRating = try await ratingService.fetchMyRating(musicWorkID: musicWorkID)
+            } catch {
+                // A missing session should not prevent public music details from loading.
+            }
+        }
+        if let reviewService {
+            do {
+                let reviews = try await reviewService.fetchMusicWorkReviews(musicWorkID: musicWorkID)
+                publicReviews = reviews.filter { $0.status == .published }
+            } catch {
+                // Detail data remains useful when supplemental journal data is unavailable.
+            }
         }
     }
 }
