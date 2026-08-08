@@ -3,9 +3,37 @@ import SwiftUI
 struct MusicDetailView: View {
     let musicWorkID: UUID
     let service: (any MusicCatalogueServing)?
+    let ratingService: RatingService?
+    let logService: LogService?
     @State private var detail: MusicWorkDetail?
     @State private var errorMessage: String?
     @State private var isLoading = true
+    @State private var existingRating: Rating?
+    @State private var publicLogs: [Log] = []
+    @State private var isShowingLogSheet = false
+
+    init(
+        musicWorkID: UUID,
+        service: (any MusicCatalogueServing)?,
+        ratingService: RatingService? = nil,
+        logService: LogService? = nil,
+    ) {
+        self.musicWorkID = musicWorkID
+        self.service = service
+        if let ratingService, let logService {
+            self.ratingService = ratingService
+            self.logService = logService
+        } else {
+            do {
+                let client = try SupabaseClientProvider.makeClient()
+                self.ratingService = ratingService ?? RatingService(client: client)
+                self.logService = logService ?? LogService(client: client)
+            } catch {
+                self.ratingService = ratingService
+                self.logService = logService
+            }
+        }
+    }
 
     var body: some View {
         Group {
@@ -21,7 +49,10 @@ struct MusicDetailView: View {
         }
         .navigationTitle("Music")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await loadMusic() }
+        .task {
+            await loadMusic()
+            await loadJournal()
+        }
     }
 
     private func detailContent(_ detail: MusicWorkDetail) -> some View {
@@ -51,10 +82,9 @@ struct MusicDetailView: View {
                         .foregroundStyle(.tertiary)
                 }
 
-                MJButton(title: "Rate or log") { }
-                    .disabled(true)
-                    .opacity(0.45)
-                    .accessibilityHint("Available in a later stage")
+                MJButton(title: "Rate or log") {
+                    isShowingLogSheet = true
+                }
 
                 if !detail.tracks.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
@@ -77,10 +107,36 @@ struct MusicDetailView: View {
                         }
                     }
                 }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Recent logs").font(.title3.weight(.medium))
+                    if publicLogs.isEmpty {
+                        Text("No public logs yet.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(publicLogs) { log in
+                            LogRow(log: log)
+                            Divider()
+                        }
+                    }
+                }
             }
             .padding(20)
         }
         .accessibilityIdentifier("music-detail")
+        .sheet(isPresented: $isShowingLogSheet) {
+            LogMusicView(
+                musicWorkID: musicWorkID,
+                ratingService: ratingService,
+                logService: logService,
+                existingRating: existingRating,
+                onPublished: {
+                    Task { @MainActor in
+                        await loadJournal()
+                    }
+                }
+            )
+        }
     }
 
     private func metadata(for work: MusicWork) -> String {
@@ -102,5 +158,17 @@ struct MusicDetailView: View {
             errorMessage = error.localizedDescription
         }
         isLoading = false
+    }
+
+    private func loadJournal() async {
+        guard let logService else { return }
+        do {
+            publicLogs = try await logService.fetchMusicWorkLogs(musicWorkID: musicWorkID)
+            if let ratingService {
+                existingRating = try await ratingService.fetchMyRating(musicWorkID: musicWorkID)
+            }
+        } catch {
+            // Detail data remains useful when supplemental journal data is unavailable.
+        }
     }
 }

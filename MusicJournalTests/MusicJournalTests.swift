@@ -41,4 +41,20 @@ final class MusicJournalTests: XCTestCase {
         XCTAssertEqual(work.externalIDs, ["spotify": "album-1"])
         XCTAssertNotNil(work.releaseDate)
     }
+
+    func testShortCommentLengthValidation() {
+        XCTAssertNil(RatingLogValidation.validate(shortComment: String(repeating: "a", count: 500)))
+        XCTAssertEqual(
+            RatingLogValidation.validate(shortComment: String(repeating: "a", count: 501)),
+            .shortCommentTooLong
+        )
+    }
+
+    func testRatingValueValidation() {
+        XCTAssertNil(RatingLogValidation.validate(rating: nil))
+        XCTAssertNil(RatingLogValidation.validate(rating: 0.5))
+        XCTAssertNil(RatingLogValidation.validate(rating: 5.0))
+        XCTAssertEqual(RatingLogValidation.validate(rating: 3.25), .invalidRating)
+        XCTAssertEqual(RatingLogValidation.validate(rating: 5.5), .invalidRating)
+    }
 }
