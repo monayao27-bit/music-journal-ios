@@ -25,6 +25,7 @@ struct ReviewRow: View {
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
+            LikeButton(reviewID: review.id)
         }
         .padding(.vertical, 4)
     }

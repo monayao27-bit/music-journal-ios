@@ -10,6 +10,13 @@ struct AppRouter: View {
             MusicSearchView(service: UITestMusicCatalogueService(hasSearchResult: true))
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-review-editor") {
             UITestReviewEditorHost()
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-follow") {
+            FollowProfileButton(
+                userID: UUID(uuidString: "99999999-9999-9999-9999-999999999999")!,
+                service: UITestRelationshipService()
+            )
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-feed") {
+            HomeView(sessionManager: AuthSessionManager(), feedService: UITestFeedService())
         } else {
             Group {
                 switch sessionManager.authState {

@@ -58,6 +58,7 @@ struct ReviewDetailView: View {
                     }
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
+                    LikeButton(reviewID: review.id)
                 }
 
                 Rectangle()

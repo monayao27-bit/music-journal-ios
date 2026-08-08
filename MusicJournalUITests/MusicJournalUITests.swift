@@ -90,6 +90,27 @@ final class MusicJournalUITests: XCTestCase {
     }
 
     @MainActor
+    func testFollowingPublicProfileUpdatesButtonState() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-follow"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["Follow"].waitForExistence(timeout: 5))
+        app.buttons["Follow"].tap()
+        XCTAssertTrue(app.buttons["Following"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testFeedScreenRendersMockContent() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-feed"]
+        app.launch()
+
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["From someone you follow"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     private func launchMockDetail() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-search-result"]
