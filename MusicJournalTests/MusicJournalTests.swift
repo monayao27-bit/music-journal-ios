@@ -84,4 +84,14 @@ final class MusicJournalTests: XCTestCase {
         XCTAssertEqual(ReviewValidation.validate(body: "\n  "), .bodyRequired)
         XCTAssertNil(ReviewValidation.validate(body: "A thoughtful record that rewards close listening."))
     }
+
+    func testLikeValidationRequiresExactlyOneTarget() {
+        let logID = UUID()
+        let reviewID = UUID()
+
+        XCTAssertEqual(LikeValidation.validate(logID: nil, reviewID: nil), .exactlyOneTargetRequired)
+        XCTAssertEqual(LikeValidation.validate(logID: logID, reviewID: reviewID), .exactlyOneTargetRequired)
+        XCTAssertNil(LikeValidation.validate(logID: logID, reviewID: nil))
+        XCTAssertNil(LikeValidation.validate(logID: nil, reviewID: reviewID))
+    }
 }
