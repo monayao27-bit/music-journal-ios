@@ -1,9 +1,14 @@
 import SwiftUI
 
 struct MusicSearchView: View {
+    let sessionManager: AuthSessionManager?
     @State private var viewModel: MusicSearchViewModel
 
-    init(service: (any MusicCatalogueServing)? = nil) {
+    init(
+        sessionManager: AuthSessionManager? = nil,
+        service: (any MusicCatalogueServing)? = nil
+    ) {
+        self.sessionManager = sessionManager
         _viewModel = State(initialValue: MusicSearchViewModel(service: service))
     }
 
@@ -53,7 +58,11 @@ struct MusicSearchView: View {
                     .disabled(viewModel.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .navigationDestination(for: UUID.self) { id in
-                MusicDetailView(musicWorkID: id, service: viewModel.service)
+                MusicDetailView(
+                    musicWorkID: id,
+                    service: viewModel.service,
+                    sessionManager: sessionManager
+                )
             }
         }
     }

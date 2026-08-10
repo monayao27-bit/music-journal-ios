@@ -67,7 +67,7 @@ struct MusicWork: Codable, Identifiable, Equatable, Sendable {
         workType = try container.decode(MusicWorkType.self, forKey: .workType)
         primaryArtistID = try container.decodeIfPresent(UUID.self, forKey: .primaryArtistID)
         artistDisplayName = try container.decode(String.self, forKey: .artistDisplayName)
-        releaseDate = MusicReleaseDateParser.parse(
+        releaseDate = MusicReleaseDate.parse(
             try container.decodeIfPresent(String.self, forKey: .releaseDate)
         )
         coverArtURL = try container.decodeIfPresent(URL.self, forKey: .coverArtURL)
@@ -118,21 +118,49 @@ struct MusicSearchResult: Codable, Identifiable, Equatable, Sendable {
     }
 
     private var parsedReleaseDate: Date? {
-        MusicReleaseDateParser.parse(releaseDate)
+        MusicReleaseDate.parse(releaseDate)
     }
 }
 
-private enum MusicReleaseDateParser {
+enum MusicReleaseDate {
+    private static let utcTimeZone = TimeZone(secondsFromGMT: 0)!
+
     static func parse(_ releaseDate: String?) -> Date? {
         guard let releaseDate else { return nil }
         let parts = releaseDate.split(separator: "-").compactMap { Int($0) }
         guard let year = parts.first else { return nil }
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = utcTimeZone
         var components = DateComponents()
-        components.calendar = Calendar(identifier: .gregorian)
+        components.calendar = calendar
+        components.timeZone = utcTimeZone
         components.year = year
         components.month = parts.count > 1 ? parts[1] : 1
         components.day = parts.count > 2 ? parts[2] : 1
         return components.date
+    }
+
+    static func isoDateString(from date: Date) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = utcTimeZone
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(
+            format: "%04d-%02d-%02d",
+            locale: Locale(identifier: "en_US_POSIX"),
+            components.year ?? 0,
+            components.month ?? 0,
+            components.day ?? 0
+        )
+    }
+
+    static func displayString(from date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = .autoupdatingCurrent
+        formatter.timeZone = utcTimeZone
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
     }
 }
 
