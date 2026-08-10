@@ -38,3 +38,37 @@ struct UITestFeedService: FeedServing {
         return [.log(log)]
     }
 }
+
+struct UITestProfileSearchService: ProfileSearching {
+    let accountVisibility: AccountVisibility = .public
+
+    func searchProfiles(usernamePrefix: String) async throws -> [ProfileSearchResult] {
+        [ProfileSearchResult(
+            userID: UUID(uuidString: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")!,
+            username: "testlistener",
+            displayName: "Test Listener",
+            avatarURL: nil,
+            accountVisibility: accountVisibility,
+        )]
+    }
+}
+
+struct UITestPrivateRelationshipService: RelationshipServing {
+    private let currentUserID = UUID(uuidString: "66666666-6666-6666-6666-666666666666")!
+
+    func follow(userID: UUID) async throws -> Relationship {
+        Relationship(
+            id: UUID(),
+            followerID: currentUserID,
+            followeeID: userID,
+            status: .pending,
+            createdAt: Date(),
+            updatedAt: Date()
+        )
+    }
+
+    func unfollow(userID: UUID) async throws { }
+    func fetchFollowStatus(userID: UUID) async throws -> Relationship? { nil }
+    func fetchPendingRequests() async throws -> [Relationship] { [] }
+    func respondToRequest(relationshipID: UUID, accept: Bool) async throws { }
+}

@@ -111,6 +111,29 @@ final class MusicJournalUITests: XCTestCase {
     }
 
     @MainActor
+    func testProfileSearchReachesFollowButton() throws {
+        let app = launchProfileSearch(argument: "--ui-test-profile-search")
+
+        XCTAssertTrue(app.staticTexts["Test Listener"].waitForExistence(timeout: 5))
+        app.staticTexts["Test Listener"].tap()
+        XCTAssertTrue(app.buttons["Follow"].waitForExistence(timeout: 5))
+        app.buttons["Follow"].tap()
+        XCTAssertTrue(app.buttons["Following"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testPrivateProfileSearchShowsRequestedState() throws {
+        let app = launchProfileSearch(argument: "--ui-test-private-profile-search")
+
+        XCTAssertTrue(app.staticTexts["Test Listener"].waitForExistence(timeout: 5))
+        app.staticTexts["Test Listener"].tap()
+        XCTAssertTrue(app.otherElements["limited-profile-content"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Private test bio"].exists)
+        app.buttons["Follow"].tap()
+        XCTAssertTrue(app.buttons["Requested"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     private func launchMockDetail() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-search-result"]
@@ -130,6 +153,19 @@ final class MusicJournalUITests: XCTestCase {
         app.launchArguments = ["--ui-test-review-editor"]
         app.launch()
         XCTAssertTrue(app.navigationBars["Write a review"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    @MainActor
+    private func launchProfileSearch(argument: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [argument]
+        app.launch()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("test")
+        app.buttons["Search"].tap()
         return app
     }
 

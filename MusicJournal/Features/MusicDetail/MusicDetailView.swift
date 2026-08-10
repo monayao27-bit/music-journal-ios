@@ -6,6 +6,7 @@ struct MusicDetailView: View {
     let ratingService: RatingService?
     let logService: LogService?
     let reviewService: (any ReviewServing)?
+    let sessionManager: AuthSessionManager?
     @State private var detail: MusicWorkDetail?
     @State private var errorMessage: String?
     @State private var isLoading = true
@@ -21,9 +22,11 @@ struct MusicDetailView: View {
         ratingService: RatingService? = nil,
         logService: LogService? = nil,
         reviewService: (any ReviewServing)? = nil,
+        sessionManager: AuthSessionManager? = nil,
     ) {
         self.musicWorkID = musicWorkID
         self.service = service
+        self.sessionManager = sessionManager
         do {
             let client = try SupabaseClientProvider.makeClient()
             self.ratingService = ratingService ?? RatingService(client: client)
@@ -119,6 +122,9 @@ struct MusicDetailView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(publicLogs) { log in
+                            if let sessionManager {
+                                AuthorProfileLink(userID: log.userID, sessionManager: sessionManager)
+                            }
                             LogRow(log: log)
                             Divider()
                         }
@@ -132,6 +138,9 @@ struct MusicDetailView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(publicReviews) { review in
+                            if let sessionManager {
+                                AuthorProfileLink(userID: review.userID, sessionManager: sessionManager)
+                            }
                             NavigationLink {
                                 ReviewDetailView(
                                     reviewID: review.id,
@@ -177,7 +186,7 @@ struct MusicDetailView: View {
     }
 
     private func metadata(for work: MusicWork) -> String {
-        let date = work.releaseDate.map { $0.formatted(date: .abbreviated, time: .omitted) }
+        let date = work.releaseDate.map(MusicReleaseDate.displayString)
         return [work.workType.title, date].compactMap { $0 }.joined(separator: " · ")
     }
 
