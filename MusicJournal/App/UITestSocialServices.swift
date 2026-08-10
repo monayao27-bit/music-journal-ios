@@ -40,7 +40,11 @@ struct UITestFeedService: FeedServing {
 }
 
 struct UITestProfileSearchService: ProfileSearching {
-    let accountVisibility: AccountVisibility = .public
+    let accountVisibility: AccountVisibility
+
+    init(accountVisibility: AccountVisibility = .public) {
+        self.accountVisibility = accountVisibility
+    }
 
     func searchProfiles(usernamePrefix: String) async throws -> [ProfileSearchResult] {
         [ProfileSearchResult(
