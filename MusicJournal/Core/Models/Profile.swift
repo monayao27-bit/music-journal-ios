@@ -45,6 +45,26 @@ struct Profile: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+/// The deliberately limited identity data exposed by `profile_search_results`.
+/// Do not add private profile fields here without changing the view's security contract.
+struct ProfileSearchResult: Codable, Identifiable, Equatable, Sendable {
+    let userID: UUID
+    let username: String
+    let displayName: String
+    let avatarURL: URL?
+    let accountVisibility: AccountVisibility
+
+    var id: UUID { userID }
+
+    enum CodingKeys: String, CodingKey {
+        case userID = "user_id"
+        case username
+        case displayName = "display_name"
+        case avatarURL = "avatar_url"
+        case accountVisibility = "account_visibility"
+    }
+}
+
 struct ProfileInput: Encodable, Sendable {
     let userID: UUID
     let username: String

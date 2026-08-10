@@ -37,7 +37,7 @@ struct HomeView: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(items) { item in
-                                FeedItemRow(item: item)
+                                FeedItemRow(item: item, sessionManager: sessionManager)
                                 Divider()
                             }
                         }
@@ -47,6 +47,11 @@ struct HomeView: View {
             }
             .navigationTitle("Home")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                NavigationLink("People") {
+                    ProfileSearchView(sessionManager: sessionManager)
+                }
+            }
             .refreshable { await loadFeed() }
             .task { await loadFeed() }
         }

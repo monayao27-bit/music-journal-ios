@@ -50,7 +50,7 @@ final class MusicJournalTests: XCTestCase {
         decoder.dateDecodingStrategy = .iso8601
         let work = try decoder.decode(MusicWork.self, from: data)
 
-        XCTAssertEqual(work.releaseDate?.formatted(.iso8601.year().month().day()), "2016-08-20")
+        XCTAssertEqual(work.releaseDate.map(MusicReleaseDate.isoDateString), "2016-08-20")
         XCTAssertNotNil(work.createdAt)
         XCTAssertNotNil(work.updatedAt)
     }

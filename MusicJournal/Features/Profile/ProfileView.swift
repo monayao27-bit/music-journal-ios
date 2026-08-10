@@ -3,6 +3,8 @@ import SwiftUI
 struct ProfileView: View {
     let sessionManager: AuthSessionManager
     var username: String?
+    let initialProfile: Profile?
+    let initialSearchResult: ProfileSearchResult?
     let relationshipService: (any RelationshipServing)?
     @State private var profile: Profile?
     @State private var errorMessage: String?
@@ -15,10 +17,15 @@ struct ProfileView: View {
     init(
         sessionManager: AuthSessionManager,
         username: String? = nil,
+        profile: Profile? = nil,
+        searchResult: ProfileSearchResult? = nil,
         relationshipService: (any RelationshipServing)? = nil
     ) {
         self.sessionManager = sessionManager
-        self.username = username
+        self.username = username ?? profile?.username ?? searchResult?.username
+        initialProfile = profile
+        initialSearchResult = searchResult
+        _profile = State(initialValue: profile)
         if let relationshipService {
             self.relationshipService = relationshipService
         } else {
@@ -31,7 +38,7 @@ struct ProfileView: View {
     }
 
     private var isCurrentUser: Bool {
-        profile?.userID == sessionManager.currentUserID
+        (profile?.userID ?? initialSearchResult?.userID) == sessionManager.currentUserID
     }
 
     var body: some View {
@@ -43,6 +50,8 @@ struct ProfileView: View {
                     MJErrorView(message: errorMessage, retry: loadProfile)
                 } else if let profile {
                     profileContent(profile)
+                } else if let initialSearchResult {
+                    limitedProfileContent(initialSearchResult)
                 } else {
                     MJEmptyState(
                         title: "Profile not found",
@@ -61,6 +70,34 @@ struct ProfileView: View {
             }
             .task(id: username) { loadProfile() }
         }
+    }
+
+    private func limitedProfileContent(_ profile: ProfileSearchResult) -> some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                MJAvatar(initials: initials(for: profile.displayName), size: 84)
+                VStack(spacing: 5) {
+                    Text(profile.displayName).font(.title2.weight(.medium))
+                    Text("@\(profile.username)").foregroundStyle(.secondary)
+                }
+                if !isCurrentUser {
+                    FollowProfileButton(userID: profile.userID, service: relationshipService)
+                }
+                MJCard {
+                    MJEmptyState(
+                        title: profile.accountVisibility == .private
+                            ? "This profile is private"
+                            : "This profile is unavailable",
+                        message: profile.accountVisibility == .private
+                            ? "Send a follow request to see shared activity."
+                            : "Profile details are unavailable right now.",
+                        systemImage: "lock"
+                    )
+                }
+            }
+            .padding(20)
+        }
+        .accessibilityIdentifier("limited-profile-content")
     }
 
     @ViewBuilder
@@ -175,6 +212,32 @@ struct ProfileView: View {
     }
 
     private func loadProfile() {
+        if let initialProfile {
+            profile = initialProfile
+            Task {
+                await loadRecentJournal()
+                await loadPendingRequests()
+            }
+            return
+        }
+        if let initialSearchResult {
+            isLoading = true
+            Task {
+                do {
+                    let client = try SupabaseClientProvider.makeClient()
+                    profile = try await ProfileService(client: client).fetchProfile(username: initialSearchResult.username)
+                    if profile != nil {
+                        await loadRecentJournal()
+                        await loadPendingRequests()
+                    }
+                } catch {
+                    // The limited search result remains safe to display when full access is denied.
+                    profile = nil
+                }
+                isLoading = false
+            }
+            return
+        }
         if username == nil {
             profile = sessionManager.currentProfile
             Task {

@@ -17,6 +17,18 @@ struct AppRouter: View {
             )
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-feed") {
             HomeView(sessionManager: AuthSessionManager(), feedService: UITestFeedService())
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-profile-search") {
+            ProfileSearchView(
+                sessionManager: AuthSessionManager(),
+                service: UITestProfileSearchService(),
+                relationshipService: UITestRelationshipService()
+            )
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-private-profile-search") {
+            ProfileSearchView(
+                sessionManager: AuthSessionManager(),
+                service: UITestProfileSearchService(accountVisibility: .private),
+                relationshipService: UITestPrivateRelationshipService()
+            )
         } else {
             Group {
                 switch sessionManager.authState {
@@ -65,7 +77,7 @@ private struct MainTabView: View {
             HomeView(sessionManager: sessionManager)
                 .tabItem { Label("Home", systemImage: "house") }
 
-            MusicSearchView()
+            MusicSearchView(sessionManager: sessionManager)
                 .tabItem { Label("Search", systemImage: "magnifyingglass") }
 
             ProfileView(sessionManager: sessionManager)
