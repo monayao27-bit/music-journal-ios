@@ -6,7 +6,7 @@ final class MusicJournalUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Music Journal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Sound Column"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Log in"].exists)
     }
 
@@ -61,10 +61,9 @@ final class MusicJournalUITests: XCTestCase {
 
         let ratingInput = app.otherElements["rating-input"]
         XCTAssertTrue(ratingInput.waitForExistence(timeout: 5))
-        XCTAssertEqual(ratingInput.label, "Rating")
-        XCTAssertEqual(ratingInput.value as? String, "No rating")
-        app.buttons["3.5 stars"].tap()
-        XCTAssertEqual(ratingInput.value as? String, "3.5 stars")
+        XCTAssertEqual(ratingInput.label, "Rating: no rating selected")
+        ratingInput.swipeUp()
+        XCTAssertEqual(ratingInput.label, "Rating: 0.5 out of 5 stars")
     }
 
     @MainActor
@@ -73,6 +72,18 @@ final class MusicJournalUITests: XCTestCase {
 
         app.buttons["Write a review"].tap()
         XCTAssertTrue(app.navigationBars["Write a review"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSaveToListenLaterUpdatesButtonState() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-save"]
+        app.launch()
+
+        let saveButton = app.buttons["Save to listen later"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
+        saveButton.tap()
+        XCTAssertTrue(app.buttons["Saved to listen later"].waitForExistence(timeout: 5))
     }
 
     @MainActor

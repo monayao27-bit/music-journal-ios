@@ -6,12 +6,14 @@ struct ProfileView: View {
     let initialProfile: Profile?
     let initialSearchResult: ProfileSearchResult?
     let relationshipService: (any RelationshipServing)?
+    let savesService: (any SavesServing)?
     @State private var profile: Profile?
     @State private var errorMessage: String?
     @State private var isLoading = false
     @State private var recentLogs: [Log] = []
     @State private var recentReviews: [Review] = []
     @State private var draftReviews: [Review] = []
+    @State private var savedWorks: [Save] = []
     @State private var pendingRequests: [Relationship] = []
 
     init(
@@ -19,7 +21,8 @@ struct ProfileView: View {
         username: String? = nil,
         profile: Profile? = nil,
         searchResult: ProfileSearchResult? = nil,
-        relationshipService: (any RelationshipServing)? = nil
+        relationshipService: (any RelationshipServing)? = nil,
+        savesService: (any SavesServing)? = nil
     ) {
         self.sessionManager = sessionManager
         self.username = username ?? profile?.username ?? searchResult?.username
@@ -33,6 +36,15 @@ struct ProfileView: View {
                 self.relationshipService = RelationshipService(client: try SupabaseClientProvider.makeClient())
             } catch {
                 self.relationshipService = nil
+            }
+        }
+        if let savesService {
+            self.savesService = savesService
+        } else {
+            do {
+                self.savesService = SavesService(client: try SupabaseClientProvider.makeClient())
+            } catch {
+                self.savesService = nil
             }
         }
     }
@@ -69,6 +81,11 @@ struct ProfileView: View {
                 }
             }
             .task(id: username) { loadProfile() }
+            .onAppear {
+                if isCurrentUser {
+                    Task { await loadSaves() }
+                }
+            }
         }
     }
 
@@ -77,7 +94,7 @@ struct ProfileView: View {
             VStack(spacing: 24) {
                 MJAvatar(initials: initials(for: profile.displayName), size: 84)
                 VStack(spacing: 5) {
-                    Text(profile.displayName).font(.title2.weight(.medium))
+                    Text(profile.displayName).font(MJTypography.display(size: 24))
                     Text("@\(profile.username)").foregroundStyle(.secondary)
                 }
                 if !isCurrentUser {
@@ -106,10 +123,13 @@ struct ProfileView: View {
             VStack(spacing: 24) {
                 MJAvatar(initials: initials(for: profile.displayName), size: 84)
                 VStack(spacing: 5) {
-                    Text(profile.displayName).font(.title2.weight(.medium))
+                    Text(profile.displayName).font(MJTypography.display(size: 24))
                     Text("@\(profile.username)").foregroundStyle(.secondary)
                     if let bio = profile.bio, !bio.isEmpty {
-                        Text(bio).multilineTextAlignment(.center).padding(.top, 4)
+                        Text(bio)
+                            .font(MJTypography.personalVoice)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 4)
                     }
                 }
                 if !isCurrentUser {
@@ -118,7 +138,7 @@ struct ProfileView: View {
                 if isCurrentUser, !pendingRequests.isEmpty {
                     MJCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Follow requests").font(.title3.weight(.medium))
+                            Text("Follow requests").font(MJTypography.workTitle)
                             ForEach(pendingRequests) { request in
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text("Request from \(request.followerID.uuidString.prefix(8))")
@@ -135,13 +155,16 @@ struct ProfileView: View {
                         }
                     }
                 }
+                if isCurrentUser {
+                    listenLaterShelf
+                }
                 MJCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Recent logs").font(.title3.weight(.medium))
+                        Text("Recent logs").font(MJTypography.workTitle)
                         if recentLogs.isEmpty {
                             MJEmptyState(
                                 title: isCurrentUser
-                                    ? "Your music journal will appear here."
+                                    ? "Your listening notes will appear here."
                                     : "No public listening logs yet.",
                                 message: isCurrentUser
                                     ? "Log a listen to start your story."
@@ -159,7 +182,7 @@ struct ProfileView: View {
                 if isCurrentUser, !draftReviews.isEmpty {
                     MJCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Drafts").font(.title3.weight(.medium))
+                            Text("Drafts").font(MJTypography.workTitle)
                             ForEach(draftReviews) { review in
                                 NavigationLink {
                                     ReviewEditorView(
@@ -182,7 +205,7 @@ struct ProfileView: View {
                 }
                 MJCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Reviews").font(.title3.weight(.medium))
+                        Text("Reviews").font(MJTypography.workTitle)
                         if recentReviews.isEmpty {
                             MJEmptyState(
                                 title: isCurrentUser
@@ -211,12 +234,40 @@ struct ProfileView: View {
         }
     }
 
+    @ViewBuilder
+    private var listenLaterShelf: some View {
+        MJCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Listen later").font(MJTypography.workTitle)
+                Text("A private shelf for records you want to return to.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if savedWorks.isEmpty {
+                    Text("Save a record from its music page to keep it here.")
+                        .font(MJTypography.personalExcerpt)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: 14) {
+                            ForEach(savedWorks) { save in
+                                if let work = save.musicWork {
+                                    SavedWorkShelfItem(work: work)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private func loadProfile() {
         if let initialProfile {
             profile = initialProfile
             Task {
                 await loadRecentJournal()
                 await loadPendingRequests()
+                await loadSaves()
             }
             return
         }
@@ -229,6 +280,7 @@ struct ProfileView: View {
                     if profile != nil {
                         await loadRecentJournal()
                         await loadPendingRequests()
+                        await loadSaves()
                     }
                 } catch {
                     // The limited search result remains safe to display when full access is denied.
@@ -243,6 +295,7 @@ struct ProfileView: View {
             Task {
                 await loadRecentJournal()
                 await loadPendingRequests()
+                await loadSaves()
             }
             return
         }
@@ -255,6 +308,7 @@ struct ProfileView: View {
                 profile = try await ProfileService(client: client).fetchProfile(username: username)
                 await loadRecentJournal()
                 await loadPendingRequests()
+                await loadSaves()
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -298,6 +352,18 @@ struct ProfileView: View {
         }
     }
 
+    private func loadSaves() async {
+        guard isCurrentUser, let savesService else {
+            savedWorks = []
+            return
+        }
+        do {
+            savedWorks = try await savesService.fetchMySaves()
+        } catch {
+            savedWorks = []
+        }
+    }
+
     private func respond(to request: Relationship, accept: Bool) {
         guard let relationshipService else { return }
         Task {
@@ -315,5 +381,34 @@ struct ProfileView: View {
 
     private func initials(for name: String) -> String {
         name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
+    }
+}
+
+private struct SavedWorkShelfItem: View {
+    let work: MusicWork
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            AsyncImage(url: work.coverArtURL) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                Image(systemName: "music.note")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.quaternary)
+            }
+            .frame(width: 116, height: 116)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            Text(work.title)
+                .font(MJTypography.workTitle)
+                .lineLimit(2)
+            Text(work.artistDisplayName)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .frame(width: 116, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }

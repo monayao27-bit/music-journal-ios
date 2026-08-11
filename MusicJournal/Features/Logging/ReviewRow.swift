@@ -7,7 +7,7 @@ struct ReviewRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(review.title)
-                    .font(.system(.headline, design: .serif).weight(.medium))
+                    .font(MJTypography.headline)
                 Spacer(minLength: 12)
                 if review.visibility != .public {
                     Image(systemName: "lock.fill")
@@ -17,7 +17,7 @@ struct ReviewRow: View {
                 }
             }
             Text(review.body)
-                .font(.subheadline)
+                .font(MJTypography.personalExcerpt)
                 .foregroundStyle(.secondary)
                 .lineLimit(3)
             if let date = review.publishedAt ?? review.createdAt {

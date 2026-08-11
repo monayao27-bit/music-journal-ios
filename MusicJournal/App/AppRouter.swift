@@ -8,6 +8,12 @@ struct AppRouter: View {
             MusicSearchView(service: UITestMusicCatalogueService(hasSearchResult: false))
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-search-result") {
             MusicSearchView(service: UITestMusicCatalogueService(hasSearchResult: true))
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-save") {
+            MusicDetailView(
+                musicWorkID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+                service: UITestMusicCatalogueService(hasSearchResult: true),
+                savesService: UITestSavesService()
+            )
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-review-editor") {
             UITestReviewEditorHost()
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-follow") {
@@ -33,7 +39,7 @@ struct AppRouter: View {
             Group {
                 switch sessionManager.authState {
                 case .loading:
-                    MJLoadingView(message: "Opening your journal…")
+                    MJLoadingView(message: "Opening Sound Column…")
                 case .signedOut:
                     LoginView(sessionManager: sessionManager)
                 case .signedInNeedsProfile:

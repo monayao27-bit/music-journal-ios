@@ -14,8 +14,9 @@ struct OnboardingProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Make it yours")
-                        .font(.system(size: 36, weight: .medium, design: .serif))
-                    Text("A few details, then your journal is ready.")
+                        .font(MJTypography.display(size: 36))
+                    Text("A few details, then Sound Column is ready.")
+                        .font(MJTypography.personalVoice)
                         .foregroundStyle(.secondary)
                     fieldLabel("Username")
                     MJTextField(title: "Username", text: $username, prompt: "your.name")
@@ -24,8 +25,7 @@ struct OnboardingProfileView: View {
                     fieldLabel("Bio (optional)")
                     TextField("A little about your taste", text: $bio, axis: .vertical)
                         .lineLimit(3...5)
-                        .padding(14)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .mjFieldStyle()
                     Picker("Profile visibility", selection: $accountVisibility) {
                         ForEach(AccountVisibility.allCases, id: \.self) { visibility in
                             Text(visibility.title).tag(visibility)
@@ -45,7 +45,7 @@ struct OnboardingProfileView: View {
     }
 
     private func fieldLabel(_ value: String) -> some View {
-        Text(value).font(.subheadline.weight(.medium))
+        Text(value).font(MJTypography.uiLabel)
     }
 
     private func createProfile() {

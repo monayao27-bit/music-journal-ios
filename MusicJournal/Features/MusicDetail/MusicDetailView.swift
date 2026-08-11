@@ -6,6 +6,7 @@ struct MusicDetailView: View {
     let ratingService: RatingService?
     let logService: LogService?
     let reviewService: (any ReviewServing)?
+    let savesService: (any SavesServing)?
     let sessionManager: AuthSessionManager?
     @State private var detail: MusicWorkDetail?
     @State private var errorMessage: String?
@@ -13,6 +14,9 @@ struct MusicDetailView: View {
     @State private var existingRating: Rating?
     @State private var publicLogs: [Log] = []
     @State private var publicReviews: [Review] = []
+    @State private var isSaved = false
+    @State private var isSaveLoading = false
+    @State private var saveErrorMessage: String?
     @State private var isShowingLogSheet = false
     @State private var isShowingReviewEditor = false
 
@@ -22,6 +26,7 @@ struct MusicDetailView: View {
         ratingService: RatingService? = nil,
         logService: LogService? = nil,
         reviewService: (any ReviewServing)? = nil,
+        savesService: (any SavesServing)? = nil,
         sessionManager: AuthSessionManager? = nil,
     ) {
         self.musicWorkID = musicWorkID
@@ -32,10 +37,12 @@ struct MusicDetailView: View {
             self.ratingService = ratingService ?? RatingService(client: client)
             self.logService = logService ?? LogService(client: client)
             self.reviewService = reviewService ?? ReviewService(client: client)
+            self.savesService = savesService ?? SavesService(client: client)
         } catch {
             self.ratingService = ratingService
             self.logService = logService
             self.reviewService = reviewService
+            self.savesService = savesService
         }
     }
 
@@ -56,6 +63,7 @@ struct MusicDetailView: View {
         .task {
             await loadMusic()
             await loadJournal()
+            await loadSaveState()
         }
     }
 
@@ -77,25 +85,37 @@ struct MusicDetailView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(detail.musicWork.title)
-                        .font(.system(size: 32, weight: .medium, design: .serif))
+                        .font(MJTypography.display(size: 32))
                     Text(detail.musicWork.artistDisplayName)
                         .font(.title3)
                         .foregroundStyle(.secondary)
                     Text(metadata(for: detail.musicWork))
                         .font(.subheadline)
                         .foregroundStyle(.tertiary)
+                    if let value = existingRating?.value {
+                        MJScoreBadge(score: value, label: "Your")
+                    }
                 }
 
                 MJButton(title: "Rate or log") {
                     isShowingLogSheet = true
                 }
+                MJButton(title: isSaved ? "Saved to listen later" : "Save to listen later", style: .plain) {
+                    toggleSave()
+                }
+                .disabled(savesService == nil || isSaveLoading)
                 MJButton(title: "Write a review", style: .plain) {
                     isShowingReviewEditor = true
+                }
+                if let saveErrorMessage {
+                    Text(saveErrorMessage)
+                        .font(.caption)
+                        .foregroundStyle(.red)
                 }
 
                 if !detail.tracks.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Tracklist").font(.title3.weight(.medium))
+                        Text("Tracklist").font(MJTypography.workTitle)
                         ForEach(detail.tracks) { track in
                             HStack {
                                 Text(track.trackNumber.map(String.init) ?? "–")
@@ -116,7 +136,7 @@ struct MusicDetailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Recent logs").font(.title3.weight(.medium))
+                    Text("Recent logs").font(MJTypography.workTitle)
                     if publicLogs.isEmpty {
                         Text("No public logs yet.")
                             .foregroundStyle(.secondary)
@@ -132,7 +152,7 @@ struct MusicDetailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Reviews").font(.title3.weight(.medium))
+                    Text("Reviews").font(MJTypography.workTitle)
                     if publicReviews.isEmpty {
                         Text("No published reviews yet.")
                             .foregroundStyle(.secondary)
@@ -228,6 +248,35 @@ struct MusicDetailView: View {
             } catch {
                 // Detail data remains useful when supplemental journal data is unavailable.
             }
+        }
+    }
+
+    private func loadSaveState() async {
+        guard let savesService else { return }
+        do {
+            isSaved = try await savesService.fetchMySaves().contains { $0.musicWorkID == musicWorkID }
+        } catch {
+            isSaved = false
+        }
+    }
+
+    private func toggleSave() {
+        guard let savesService else { return }
+        isSaveLoading = true
+        saveErrorMessage = nil
+        Task {
+            do {
+                if isSaved {
+                    try await savesService.removeSave(musicWorkID: musicWorkID)
+                    isSaved = false
+                } else {
+                    _ = try await savesService.saveWork(musicWorkID: musicWorkID)
+                    isSaved = true
+                }
+            } catch {
+                saveErrorMessage = error.localizedDescription
+            }
+            isSaveLoading = false
         }
     }
 }

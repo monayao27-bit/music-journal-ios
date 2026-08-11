@@ -1,6 +1,6 @@
-# Music Journal iOS
+# Sound Column iOS
 
-Native SwiftUI app for a social music journal. The project currently implements **Stage 6** from `SPEC.md`: following, pending private-profile requests, a basic feed, and likes alongside long reviews, ratings, listening logs, live Spotify-backed music search, authentication/basic profiles, and the Stage 0 foundation.
+Native SwiftUI app for Sound Column, a social music journal. The project currently implements **Stage 6** from `SPEC.md`: following, pending private-profile requests, a basic feed, and likes alongside long reviews, ratings, listening logs, live Spotify-backed music search, authentication/basic profiles, the Stage 0 foundation, and a private Listen later shelf.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ The Xcode project uses Swift Package Manager to resolve [supabase-swift](https:/
 
 ## Apply the database migrations
 
-The Stage 1 profiles schema, Stage 2 shared catalogue schema, Stage 3 ratings/logs schema, Stage 4 reviews schema, and Stage 6 relationships/likes/friends-visibility RLS policies live in `supabase/migrations/`.
+The Stage 1 profiles schema, Stage 2 shared catalogue schema, Stage 3 ratings/logs schema, Stage 4 reviews schema, Stage 5 saves schema, and Stage 6 relationships/likes/friends-visibility RLS policies live in `supabase/migrations/`.
 
 With the Supabase CLI linked to your project, run:
 
@@ -66,7 +66,7 @@ supabase functions deploy music-import
 
 `music-import` also uses Supabase-managed `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the Edge Function runtime. Do not put the Spotify client ID, Spotify client secret, or Supabase service-role key in `Supabase.local.xcconfig`.
 
-To test manually: run the migrations and deploy the functions, configure the app's URL and anon/publishable key, sign up or log in, complete a profile, then open **Search**. Search for an album or track, select it, then use **Rate or log** for an optional half-star rating and listening note, or **Write a review** to save a draft or publish long-form writing. Visit an available profile to follow it, then open **Home** to see followed users' visible activity and like it.
+To test manually: run the migrations and deploy the functions, configure the app's URL and anon/publishable key, sign up or log in, complete a profile, then open **Search**. Search for an album or track, select it, then use **Rate or log** for an optional half-star rating and listening note, **Save to listen later** to add it to your private profile shelf, or **Write a review** to save a draft or publish long-form writing. Visit an available profile to follow it, then open **Home** to see followed users' visible activity and like it.
 
 ## Tests
 
@@ -79,10 +79,10 @@ xcodebuild test \
   -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
-`MusicJournalTests` covers profile, rating/log, review, and like-target validation. `MusicJournalUITests` covers launch/navigation plus mock-backed review, following, and feed flows without calling the network.
+`MusicJournalTests` covers profile, rating/log, review, and like-target validation. `MusicJournalUITests` covers launch/navigation plus mock-backed rating accessibility, save, review, following, and feed flows without calling the network.
 
 ## Stage status
 
-Completed: Stage 0 foundation, Stage 1 authentication/basic profiles, Stage 2 live Spotify catalogue search/import, Stage 3 ratings/logs, Stage 4 long reviews, and Stage 6 social v0. Stage 5 lists/listen-later is intentionally skipped.
+Completed: Stage 0 foundation, Stage 1 authentication/basic profiles, Stage 2 live Spotify catalogue search/import, Stage 3 ratings/logs, Stage 4 long reviews, the saves subset of Stage 5, and Stage 6 social v0. Custom lists and list items remain deferred.
 
-Not implemented: lists/listen-later, comments, streaming playback/integrations, or admin tools. These belong to later stages in `SPEC.md`.
+Not implemented: custom lists/list items, comments, streaming playback/integrations, DJ mixes/recorded sets, or admin tools. These belong to later stages in `SPEC.md`.

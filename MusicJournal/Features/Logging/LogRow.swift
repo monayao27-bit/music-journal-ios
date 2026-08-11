@@ -21,7 +21,7 @@ struct LogRow: View {
             }
             if let shortComment = log.shortComment, !shortComment.isEmpty {
                 Text(shortComment)
-                    .font(.body)
+                    .font(MJTypography.personalVoice)
             } else {
                 Text("Logged a listen")
                     .foregroundStyle(.secondary)

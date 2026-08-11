@@ -10,7 +10,7 @@ struct MJButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.headline)
+                .font(MJTypography.button)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
         }
@@ -19,7 +19,7 @@ struct MJButton: View {
         .background(style == .filled ? Color.primary : Color.clear, in: Capsule())
         .overlay {
             if style == .plain {
-                Capsule().stroke(.quaternary, lineWidth: 1)
+                Capsule().stroke(.separator.opacity(0.7), lineWidth: 0.5)
             }
         }
         .accessibilityAddTraits(.isButton)
