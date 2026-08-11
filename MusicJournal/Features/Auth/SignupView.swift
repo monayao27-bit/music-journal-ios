@@ -9,13 +9,14 @@ struct SignupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Begin your journal").font(.largeTitle.weight(.medium))
-            Text("Start with the music that moves you.").foregroundStyle(.secondary)
+            Text("Begin your Sound Column").font(MJTypography.display(size: 34))
+            Text("Start with the music that moves you.")
+                .font(MJTypography.personalVoice)
+                .foregroundStyle(.secondary)
             MJTextField(title: "Email", text: $email, prompt: "Email")
                 .keyboardType(.emailAddress)
             SecureField("Password", text: $password)
-                .padding(14)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .mjFieldStyle()
             if let errorMessage {
                 MJErrorView(message: errorMessage)
             }

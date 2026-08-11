@@ -10,7 +10,7 @@ struct MJEmptyState: View {
             Image(systemName: systemImage)
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(.secondary)
-            Text(title).font(.title3.weight(.medium))
+            Text(title).font(MJTypography.workTitle)
             Text(message)
                 .font(.body)
                 .foregroundStyle(.secondary)

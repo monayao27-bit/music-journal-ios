@@ -17,7 +17,7 @@ struct MusicSearchResultRow: View {
             .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(result.title).font(.headline).lineLimit(1)
+                Text(result.title).font(MJTypography.workTitle).lineLimit(1)
                 Text(result.artistDisplayName).foregroundStyle(.secondary).lineLimit(1)
                 Text(result.workType.title).font(.caption).foregroundStyle(.tertiary)
             }

@@ -10,8 +10,7 @@ struct MJTextField: View {
         TextField(prompt, text: $text)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .padding(14)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .mjFieldStyle()
             .accessibilityLabel(title)
     }
 }

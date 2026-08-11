@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MJAvatar: View {
-    var initials: String = "MJ"
+    var initials: String = "SC"
     var size: CGFloat = 64
 
     var body: some View {

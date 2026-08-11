@@ -11,14 +11,14 @@ struct LoginView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 Spacer()
-                Text("Music Journal").font(.system(size: 38, weight: .medium, design: .serif))
+                Text("Sound Column").font(MJTypography.display(size: 38))
                 Text("A quiet place for the music that stays with you.")
+                    .font(MJTypography.personalVoice)
                     .foregroundStyle(.secondary)
                 MJTextField(title: "Email", text: $email, prompt: "Email")
                     .keyboardType(.emailAddress)
                 SecureField("Password", text: $password)
-                    .padding(14)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .mjFieldStyle()
                 if let errorMessage {
                     MJErrorView(message: errorMessage)
                 }
