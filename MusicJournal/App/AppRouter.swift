@@ -21,6 +21,14 @@ struct AppRouter: View {
                 userID: UUID(uuidString: "99999999-9999-9999-9999-999999999999")!,
                 service: UITestRelationshipService()
             )
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-test-connections") {
+            NavigationStack {
+                ProfileConnectionsView(
+                    profileUserID: UUID(uuidString: "99999999-9999-9999-9999-999999999999")!,
+                    sessionManager: AuthSessionManager(),
+                    service: UITestRelationshipService()
+                )
+            }
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-feed") {
             HomeView(sessionManager: AuthSessionManager(), feedService: UITestFeedService())
         } else if ProcessInfo.processInfo.arguments.contains("--ui-test-profile-search") {
@@ -92,6 +100,5 @@ private struct MainTabView: View {
             SettingsView(sessionManager: sessionManager)
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
-        .tint(.primary)
     }
 }

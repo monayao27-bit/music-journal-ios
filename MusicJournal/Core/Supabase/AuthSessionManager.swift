@@ -65,12 +65,14 @@ final class AuthSessionManager {
     func createProfile(_ input: ProfileInput) async throws {
         guard let profileService else { throw ConfigurationError.unavailable(configurationError) }
         currentProfile = try await profileService.createProfile(input)
+        syncAccentColor()
         authState = .signedIn
     }
 
     func updateProfile(_ input: ProfileUpdateInput) async throws {
         guard let profileService else { throw ConfigurationError.unavailable(configurationError) }
         currentProfile = try await profileService.updateProfile(input)
+        syncAccentColor()
         authState = .signedIn
     }
 
@@ -85,7 +87,14 @@ final class AuthSessionManager {
     private func refreshProfileRoute() async throws {
         guard let profileService else { throw ConfigurationError.unavailable(configurationError) }
         currentProfile = try await profileService.fetchCurrentUserProfile()
+        syncAccentColor()
         authState = currentProfile == nil ? .signedInNeedsProfile : .signedIn
+    }
+
+    private func syncAccentColor() {
+        if let accentColor = currentProfile?.accentColor {
+            UserDefaults.standard.set(accentColor.rawValue, forKey: "accent_color")
+        }
     }
 }
 

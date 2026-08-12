@@ -18,6 +18,15 @@ struct UITestRelationshipService: RelationshipServing {
     func fetchFollowStatus(userID: UUID) async throws -> Relationship? { nil }
     func fetchPendingRequests() async throws -> [Relationship] { [] }
     func respondToRequest(relationshipID: UUID, accept: Bool) async throws { }
+    func fetchRelationships(profileUserID: UUID, kind: ProfileRelationshipKind) async throws -> [ProfileSearchResult] {
+        [ProfileSearchResult(
+            userID: UUID(uuidString: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")!,
+            username: "testlistener",
+            displayName: "Test Listener",
+            avatarURL: nil,
+            accountVisibility: .public
+        )]
+    }
 }
 
 struct UITestFeedService: FeedServing {
@@ -75,4 +84,5 @@ struct UITestPrivateRelationshipService: RelationshipServing {
     func fetchFollowStatus(userID: UUID) async throws -> Relationship? { nil }
     func fetchPendingRequests() async throws -> [Relationship] { [] }
     func respondToRequest(relationshipID: UUID, accept: Bool) async throws { }
+    func fetchRelationships(profileUserID: UUID, kind: ProfileRelationshipKind) async throws -> [ProfileSearchResult] { [] }
 }

@@ -12,7 +12,7 @@ struct AuthorProfileLink: View {
                     ProfileView(sessionManager: sessionManager, searchResult: profile)
                 } label: {
                     HStack(spacing: 8) {
-                        MJAvatar(initials: initials(for: profile.displayName), size: 28)
+                        MJAvatar(initials: initials(for: profile.displayName), size: 28, imageURL: profile.avatarURL)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(profile.displayName)
                                 .font(.subheadline.weight(.medium))

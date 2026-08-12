@@ -31,7 +31,7 @@ struct LogService {
         }
         return try await client
             .from("logs")
-            .select()
+            .select("*, music_works(*)")
             .eq("user_id", value: profile.userID.uuidString)
             .order("created_at", ascending: false)
             .execute()
