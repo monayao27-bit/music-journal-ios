@@ -5,3 +5,4 @@ enum AppAuthState: Equatable {
     case signedInNeedsProfile
     case signedIn
 }
+
