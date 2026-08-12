@@ -7,6 +7,14 @@ protocol RelationshipServing {
     func fetchFollowStatus(userID: UUID) async throws -> Relationship?
     func fetchPendingRequests() async throws -> [Relationship]
     func respondToRequest(relationshipID: UUID, accept: Bool) async throws
+    func fetchRelationships(profileUserID: UUID, kind: ProfileRelationshipKind) async throws -> [ProfileSearchResult]
+}
+
+enum ProfileRelationshipKind: String, CaseIterable, Sendable {
+    case following
+    case followers
+
+    var title: String { rawValue.capitalized }
 }
 
 struct RelationshipService: RelationshipServing {
@@ -85,6 +93,19 @@ struct RelationshipService: RelationshipServing {
                 .eq("id", value: relationshipID.uuidString)
                 .execute()
         }
+    }
+
+    func fetchRelationships(
+        profileUserID: UUID,
+        kind: ProfileRelationshipKind
+    ) async throws -> [ProfileSearchResult] {
+        try await client
+            .rpc(
+                "profile_relationships",
+                params: ["profile_user_id": profileUserID.uuidString, "relationship_kind": kind.rawValue]
+            )
+            .execute()
+            .value
     }
 }
 

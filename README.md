@@ -36,7 +36,7 @@ The Xcode project uses Swift Package Manager to resolve [supabase-swift](https:/
 
 ## Apply the database migrations
 
-The Stage 1 profiles schema, Stage 2 shared catalogue schema, Stage 3 ratings/logs schema, Stage 4 reviews schema, Stage 5 saves schema, and Stage 6 relationships/likes/friends-visibility RLS policies live in `supabase/migrations/`.
+The Stage 1 profiles schema, Stage 2 shared catalogue schema, Stage 3 ratings/logs schema, Stage 4 reviews schema, Stage 5 saves schema, and Stage 6 relationships/likes/friends-visibility RLS policies live in `supabase/migrations/`. The latest migration also adds profile cover images, account accent colours, Storage policies, and profile relationship-list access.
 
 With the Supabase CLI linked to your project, run:
 
@@ -83,6 +83,6 @@ xcodebuild test \
 
 ## Stage status
 
-Completed: Stage 0 foundation, Stage 1 authentication/basic profiles, Stage 2 live Spotify catalogue search/import, Stage 3 ratings/logs, Stage 4 long reviews, the saves subset of Stage 5, and Stage 6 social v0. Custom lists and list items remain deferred.
+Completed: Stage 0 foundation, Stage 1 authentication/basic profiles, Stage 2 live Spotify catalogue search/import, Stage 3 ratings/logs, Stage 4 long reviews, the saves subset of Stage 5, and Stage 6 social v0. Profiles support avatar/cover images, profile relationship lists, and a six-colour accent preference. Custom lists and list items remain deferred.
 
 Not implemented: custom lists/list items, comments, streaming playback/integrations, DJ mixes/recorded sets, or admin tools. These belong to later stages in `SPEC.md`.

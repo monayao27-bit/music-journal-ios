@@ -39,6 +39,7 @@ struct Log: Codable, Identifiable, Equatable, Sendable {
     var status: LogStatus
     let createdAt: Date?
     let updatedAt: Date?
+    var musicWork: MusicWork? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -52,6 +53,7 @@ struct Log: Codable, Identifiable, Equatable, Sendable {
         case status
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case musicWork = "music_works"
     }
 }
 

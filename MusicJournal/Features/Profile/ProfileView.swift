@@ -92,7 +92,7 @@ struct ProfileView: View {
     private func limitedProfileContent(_ profile: ProfileSearchResult) -> some View {
         ScrollView {
             VStack(spacing: 24) {
-                MJAvatar(initials: initials(for: profile.displayName), size: 84)
+                MJAvatar(initials: initials(for: profile.displayName), size: 84, imageURL: profile.avatarURL)
                 VStack(spacing: 5) {
                     Text(profile.displayName).font(MJTypography.display(size: 24))
                     Text("@\(profile.username)").foregroundStyle(.secondary)
@@ -121,7 +121,7 @@ struct ProfileView: View {
     private func profileContent(_ profile: Profile) -> some View {
         ScrollView {
             VStack(spacing: 24) {
-                MJAvatar(initials: initials(for: profile.displayName), size: 84)
+                profileHeader(profile)
                 VStack(spacing: 5) {
                     Text(profile.displayName).font(MJTypography.display(size: 24))
                     Text("@\(profile.username)").foregroundStyle(.secondary)
@@ -135,6 +135,14 @@ struct ProfileView: View {
                 if !isCurrentUser {
                     FollowProfileButton(userID: profile.userID, service: relationshipService)
                 }
+                NavigationLink("Following and followers") {
+                    ProfileConnectionsView(
+                        profileUserID: profile.userID,
+                        sessionManager: sessionManager,
+                        service: relationshipService
+                    )
+                }
+                .font(MJTypography.uiLabel)
                 if isCurrentUser, !pendingRequests.isEmpty {
                     MJCard {
                         VStack(alignment: .leading, spacing: 12) {
@@ -160,7 +168,14 @@ struct ProfileView: View {
                 }
                 MJCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Recent logs").font(MJTypography.workTitle)
+                        HStack {
+                            Text("Recent logs").font(MJTypography.workTitle)
+                            Spacer()
+                            NavigationLink("See all") {
+                                ProfileCollectionView(kind: .logs, username: profile.username, isOwner: isCurrentUser)
+                            }
+                            .font(.caption.weight(.medium))
+                        }
                         if recentLogs.isEmpty {
                             MJEmptyState(
                                 title: isCurrentUser
@@ -173,7 +188,16 @@ struct ProfileView: View {
                             )
                         } else {
                             ForEach(recentLogs) { log in
-                                LogRow(log: log)
+                                if let work = log.musicWork {
+                                    NavigationLink {
+                                        MusicDetailView(musicWorkID: work.id, service: makeMusicCatalogueService())
+                                    } label: {
+                                        ProfileMusicRow(work: work, comment: log.shortComment)
+                                    }
+                                    .buttonStyle(.plain)
+                                } else {
+                                    LogRow(log: log)
+                                }
                                 Divider()
                             }
                         }
@@ -238,7 +262,16 @@ struct ProfileView: View {
     private var listenLaterShelf: some View {
         MJCard {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Listen later").font(MJTypography.workTitle)
+                HStack {
+                    Text("Listen later").font(MJTypography.workTitle)
+                    Spacer()
+                    if let username = profile?.username {
+                        NavigationLink("See all") {
+                            ProfileCollectionView(kind: .saves, username: username, isOwner: true, savesService: savesService)
+                        }
+                        .font(.caption.weight(.medium))
+                    }
+                }
                 Text("A private shelf for records you want to return to.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -247,13 +280,14 @@ struct ProfileView: View {
                         .font(MJTypography.personalExcerpt)
                         .foregroundStyle(.secondary)
                 } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .top, spacing: 14) {
-                            ForEach(savedWorks) { save in
-                                if let work = save.musicWork {
-                                    SavedWorkShelfItem(work: work)
-                                }
+                    ForEach(savedWorks.prefix(3)) { save in
+                        if let work = save.musicWork {
+                            NavigationLink {
+                                MusicDetailView(musicWorkID: work.id, service: makeMusicCatalogueService())
+                            } label: {
+                                ProfileMusicRow(work: work, comment: nil)
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -382,33 +416,19 @@ struct ProfileView: View {
     private func initials(for name: String) -> String {
         name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
     }
-}
 
-private struct SavedWorkShelfItem: View {
-    let work: MusicWork
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            AsyncImage(url: work.coverArtURL) { image in
+    private func profileHeader(_ profile: Profile) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            AsyncImage(url: profile.coverImageURL) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
-                Image(systemName: "music.note")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.quaternary)
+                Rectangle().fill(Color.accentColor.opacity(0.14))
             }
-            .frame(width: 116, height: 116)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-            Text(work.title)
-                .font(MJTypography.workTitle)
-                .lineLimit(2)
-            Text(work.artistDisplayName)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            .frame(maxWidth: .infinity)
+            .frame(height: 160)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            MJAvatar(initials: initials(for: profile.displayName), size: 84, imageURL: profile.avatarURL)
+                .padding(16)
         }
-        .frame(width: 116, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }

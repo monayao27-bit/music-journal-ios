@@ -8,6 +8,11 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Appearance") {
+                    NavigationLink("Theme and accent") {
+                        AppearanceSettingsView(sessionManager: sessionManager)
+                    }
+                }
                 Section("Account") {
                     Button(role: .destructive) {
                         signOut()

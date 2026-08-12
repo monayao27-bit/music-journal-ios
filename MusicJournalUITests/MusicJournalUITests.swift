@@ -122,6 +122,18 @@ final class MusicJournalUITests: XCTestCase {
     }
 
     @MainActor
+    func testConnectionsScreenRendersFollowingAndFollowers() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-connections"]
+        app.launch()
+
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Test Listener"].waitForExistence(timeout: 5))
+        app.segmentedControls.buttons["Followers"].tap()
+        XCTAssertTrue(app.staticTexts["Test Listener"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testProfileSearchReachesFollowButton() throws {
         let app = launchProfileSearch(argument: "--ui-test-profile-search")
 

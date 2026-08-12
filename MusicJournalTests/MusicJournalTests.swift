@@ -28,6 +28,13 @@ final class MusicJournalTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(ContentVisibility.self, from: Data(#""friends""#.utf8)), .friends)
     }
 
+    func testAccentColorDecodingAndPalette() throws {
+        let accent = try JSONDecoder().decode(AccentColor.self, from: Data(#""transformative_teal""#.utf8))
+        XCTAssertEqual(accent, .transformativeTeal)
+        XCTAssertEqual(AccentColor.allCases.count, 6)
+        XCTAssertTrue(AccentColor.allCases.allSatisfy { $0.hex.hasPrefix("#") && $0.hex.count == 7 })
+    }
+
     func testSearchResultDecodesAndMapsToMusicWork() throws {
         let data = Data(
             #"{"source":"spotify","external_id":"album-1","title":"Blue","artist_display_name":"Joni Mitchell","work_type":"album","release_date":"1971-06-22","cover_art_url":"https://example.com/blue.jpg"}"#.utf8

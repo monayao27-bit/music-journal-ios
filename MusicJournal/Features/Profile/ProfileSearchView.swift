@@ -95,7 +95,7 @@ private struct ProfileSearchResultRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            MJAvatar(initials: initials, size: 44)
+            MJAvatar(initials: initials, size: 44, imageURL: profile.avatarURL)
             VStack(alignment: .leading, spacing: 2) {
                 Text(profile.displayName).font(MJTypography.headline)
                 Text("@\(profile.username)")
